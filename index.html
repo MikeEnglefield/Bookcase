@@ -1065,7 +1065,9 @@ $('nameForm').onsubmit=async e=>{e.preventDefault();owner={id:'owner',name:$('nN
 const relay=u=>'https://wsrv.nl/?url='+encodeURIComponent(u);
 async function fetchImageBlob(u){for(const url of[u,relay(u)]){try{const r=await fetch(url);if(!r.ok)continue;const b=await r.blob();if(b.type.startsWith('image/')&&b.size>200)return b}catch{}}return null}
 async function loadBmp(src){
- try{if(src instanceof Blob)return await createImageBitmap(src);const u=safeUrl(src);if(!u)return null;
+ try{if(src instanceof Blob){try{return await createImageBitmap(src)}catch{}
+  // Safari fallback: decode through an <img>
+  const u=URL.createObjectURL(src);try{const i=new Image();i.src=u;await i.decode();return i}catch{return null}finally{setTimeout(()=>URL.revokeObjectURL(u),30000)}}const u=safeUrl(src);if(!u)return null;
   const im=await new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u});if(im)return im;const b=await fetchImageBlob(u);return b?await createImageBitmap(b):null}catch{return null}
 }
 const dims=b=>({w:b.naturalWidth||b.width,h:b.naturalHeight||b.height});
