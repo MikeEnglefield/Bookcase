@@ -33,6 +33,17 @@ button{cursor:pointer}
 .room{--wi:#f7ecd9;--ws:0 1px 3px rgba(0,0,0,.45);min-height:100vh;display:flex;flex-direction:column;background-color:#6a2230}
 header{position:relative;z-index:15;max-width:1320px;width:100%;margin:0 auto;padding:24px 20px 6px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;color:var(--wi);text-shadow:var(--ws)}
 .ttl{flex:1 1 auto}
+.tline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.badge{border:0;background:none;padding:0;color:inherit;text-shadow:none;display:inline-flex}
+.bdg{display:inline-flex;align-items:center;gap:8px;font:700 14px/1.1 Karla,sans-serif;max-width:min(260px,70vw)}
+.bdg .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdg.pin{padding:6px 14px 6px 10px;border-radius:999px;background:var(--bc);color:var(--bk);border:2.5px solid #d9b45a;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.35)}
+.bdg.seal .bt,.bdg.logo .bt{color:var(--wi);text-shadow:var(--ws);font-size:15px}
+.bdg.seal svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.bdg.logo img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #d9b45a;box-shadow:0 2px 5px rgba(0,0,0,.4);flex:none;background:#fff}
+.goal{display:grid;gap:5px;border:0;background:none;padding:0;margin-top:8px;color:inherit;text-shadow:inherit;text-align:left;width:min(340px,100%);font-size:14px;font-weight:700}
+.gbar{height:9px;border-radius:5px;background:color-mix(in srgb,var(--wi) 22%,transparent);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e3b450,#f2d488);border-radius:5px;transition:width .7s}
 h1{font:800 clamp(26px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
 .sub{margin:4px 0 0;font-size:15px;opacity:.88}
 .tools{display:flex;gap:8px;align-items:center;flex:none}
@@ -69,15 +80,16 @@ h1{font:800 clamp(26px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
 <div class="room">
 <header>
  <div class="ttl">
-  <h1><button id="nameBtn" class="namebtn" aria-label="Change the name on your bookcase"><span id="title">My Bookcase</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8 1.9-.9z"/></svg></button></h1>
+  <div class="tline"><h1><button id="nameBtn" class="namebtn" aria-label="Change the name on your bookcase"><span id="title">My Bookcase</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8 1.9-.9z"/></svg></button></h1><button class="badge" id="badge" hidden></button></div>
   <p class="sub" id="counts">Your reading life, shelved.</p>
+  <button class="goal" id="goalBar" hidden><span id="goalTxt"></span><span class="gbar"><i id="goalFill"></i></span></button>
  </div>
  <div class="tools">
   <button class="ibtn" id="searchBtn" aria-label="Find a book" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10 4a6 6 0 0 1 4.8 9.6l5.3 5.3-1.4 1.4-5.3-5.3A6 6 0 1 1 10 4zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
   <button class="btn" id="addBook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span class="lg">Add a book</span><span class="sm">Book</span></button>
   <div class="mwrap">
    <button class="ibtn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
-   <div class="menu" id="menu" role="menu" hidden><button id="mShelf" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v2H3zm0 6h18v2H3zm0 6h11v2H3zm15-1v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Add a shelf</span></button><button id="decoBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Lights &amp; plants</span></button><button id="addPic" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Hang a picture</span></button><button id="wallBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button id="mName" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Change the name</span></button><button id="snapBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4v14h16V6h-3.2L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Snap for your story</span></button><button id="mBackup" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a7 7 0 0 1 6.7 5A5 5 0 0 1 18 18H7a5 5 0 0 1-1-9.9A7 7 0 0 1 12 3zm-1 6v4H8l4 4 4-4h-3V9z"/></svg><span>Back up &amp; restore</span></button><p id="store">Saved in this browser on this device. <span id="lastBk">Not backed up yet.</span> Drag books, plants and lights to move them — on a phone, press and hold first.</p></div>
+   <div class="menu" id="menu" role="menu" hidden><button id="mShelf" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v2H3zm0 6h18v2H3zm0 6h11v2H3zm15-1v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Add a shelf</span></button><button id="mPhoto" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h16v13H4zm2 2v9h12V8zm2 7 2.5-3 2 2.5L15 11l3 4z"/></svg><span>Add a small photo</span></button><button id="decoBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Lights &amp; plants</span></button><button id="addPic" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Hang a picture</span></button><button id="wallBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button id="mCase" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v18h-2v-2H6v2H4zm2 2v5h12V5zm0 7v5h12v-5z"/></svg><span>Bookcase colour</span></button><button id="mBadge" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg><span>Book club badge</span></button><button id="mGoal" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg><span>Reading goal</span></button><button id="mName" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Change the name</span></button><button id="snapBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4v14h16V6h-3.2L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Snap for your story</span></button><button id="mBackup" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a7 7 0 0 1 6.7 5A5 5 0 0 1 18 18H7a5 5 0 0 1-1-9.9A7 7 0 0 1 12 3zm-1 6v4H8l4 4 4-4h-3V9z"/></svg><span>Back up &amp; restore</span></button><p id="store">Saved in this browser on this device. <span id="lastBk">Not backed up yet.</span> Drag books, plants and lights to move them — on a phone, press and hold first.</p></div>
   </div>
  </div>
  <div class="srow" id="searchRow" hidden><input id="q" type="search" placeholder="Find a book on your shelves" aria-label="Find a book on your shelves" enterkeyhint="search"></div>
@@ -107,18 +119,18 @@ h1{font:800 clamp(26px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
  <div class="wall" id="wallL"></div>
 
 <style>
-.case{position:relative;background:linear-gradient(90deg,#55301a,#7a4726 8%,#6b3d20 50%,#7a4726 92%,#55301a);padding:0 calc(20px*var(--k));box-shadow:0 30px 40px -10px rgba(0,0,0,.55),inset 0 0 0 1px #2f190b}
-.crown{height:calc(34px*var(--k));margin:0 calc(-34px*var(--k));background:linear-gradient(#8a5530,#5e341b 60%,#3e200f);border-radius:3px 3px 0 0;box-shadow:0 6px 10px rgba(0,0,0,.35)}
-.plinth{height:calc(46px*var(--k));margin:0 calc(-28px*var(--k));background:linear-gradient(#7a4726,#4a2814);border-top:4px solid #8f5a33}
-.plaque{display:flex;justify-content:center;padding:12px 0 10px;background:linear-gradient(#5a321b,#6b3d20)}
+.case{position:relative;background:linear-gradient(90deg,var(--ce,#55301a),var(--cl,#7a4726) 8%,var(--cm,#6b3d20) 50%,var(--cl,#7a4726) 92%,var(--ce,#55301a));padding:0 calc(20px*var(--k));box-shadow:0 30px 40px -10px rgba(0,0,0,.55),inset 0 0 0 1px #2f190b}
+.crown{height:calc(34px*var(--k));margin:0 calc(-34px*var(--k));background:linear-gradient(var(--c1,#8a5530),var(--c2,#5e341b) 60%,var(--c3,#3e200f));border-radius:3px 3px 0 0;box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.plinth{height:calc(46px*var(--k));margin:0 calc(-28px*var(--k));background:linear-gradient(var(--p1,#7a4726),var(--p2,#4a2814));border-top:4px solid var(--pt,#8f5a33)}
+.plaque{display:flex;justify-content:center;padding:12px 0 10px;background:linear-gradient(var(--b1,#5a321b),var(--cm,#6b3d20))}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:0;background:linear-gradient(#f2d488,#b8892f);color:#2b1a08;font:700 14px/1 Karla,sans-serif;padding:6px 14px;border-radius:2px;box-shadow:0 1px 0 #fff6 inset,0 2px 3px #0007;max-width:90%}
 .plq b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plq svg{opacity:.5;flex:none}.plq:hover svg{opacity:1}
-.addshelf{display:flex;justify-content:center;padding:14px 10px;background:linear-gradient(#5a321b,#6b3d20)}
-.addshelf button{min-height:44px;padding:0 18px;border:2px dashed rgba(247,236,217,.45);border-radius:6px;background:rgba(0,0,0,.15);color:#f1e0d0;font-weight:700}
+.addshelf{display:flex;justify-content:center;padding:14px 10px;background:linear-gradient(var(--b1,#5a321b),var(--cm,#6b3d20))}
+.addshelf button{min-height:44px;padding:0 18px;border:2px dashed var(--slot,rgba(247,236,217,.45));border-radius:6px;background:rgba(0,0,0,.12);color:var(--slottx,#f1e0d0);font-weight:700}
 .addshelf button:hover{border-color:var(--brass);color:var(--brass)}
 .shelf{--row:calc(210px*var(--k));--bd:calc(16px*var(--k));display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--bd) 3px;padding:0 10px var(--bd);min-height:calc(var(--row) + var(--bd));
- background:repeating-linear-gradient(to bottom,#24120a 0,#3b2012 calc(28px*var(--k)),#3b2012 var(--row),#b07a48 var(--row),#7d4b28 calc(var(--row) + 3px),#5a3219 calc(var(--row) + var(--bd)));box-shadow:inset 10px 0 14px -8px #000a,inset -10px 0 14px -8px #000a}
+ background:repeating-linear-gradient(to bottom,var(--k1,#24120a) 0,var(--k2,#3b2012) calc(28px*var(--k)),var(--k2,#3b2012) var(--row),var(--d1,#b07a48) var(--row),var(--d2,#7d4b28) calc(var(--row) + 3px),var(--d3,#5a3219) calc(var(--row) + var(--bd)));box-shadow:inset 10px 0 14px -8px #000a,inset -10px 0 14px -8px #000a}
 .shelf.over{outline:2px dashed var(--brass);outline-offset:-4px}
 .bk{height:var(--row);display:flex;align-items:flex-end;border:0;padding:0;background:none;transition:transform .15s,opacity .2s}
 .bk:hover{transform:translateY(-6px)}
@@ -144,9 +156,17 @@ body.dragging-book{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .ph b{font:700 calc(15px*var(--k))/1.15 "Playfair Display",serif}
 .ph i{font-size:calc(11px*var(--k));font-style:normal;opacity:.85}
 .add{height:var(--row);display:flex;align-items:flex-end;border:0;background:none;padding:0}
-.add span{width:calc(34px*var(--k));height:calc(150px*var(--k));border:2px dashed rgba(247,236,217,.4);color:#ead6c8;display:grid;place-items:center;font-size:24px;border-radius:2px}
+.add span{width:calc(34px*var(--k));height:calc(150px*var(--k));border:2px dashed var(--slot,rgba(247,236,217,.4));color:var(--slottx,#ead6c8);display:grid;place-items:center;font-size:24px;border-radius:2px}
 .add:hover span{border-color:var(--brass);color:var(--brass)}
 .bk.deco{position:relative;z-index:2}
+.pf{display:block;position:relative;height:calc(104px*var(--k));aspect-ratio:var(--ar,.8);padding:calc(6px*var(--k));box-shadow:3px 5px 9px rgba(0,0,0,.5)}
+.pf img{display:block;width:100%;height:100%;object-fit:cover}
+.pf::after{content:"";position:absolute;right:18%;bottom:-1px;width:16%;height:30%;background:rgba(0,0,0,.35);transform:skewX(-12deg);z-index:-1}
+.pf-gold{background:linear-gradient(135deg,#f3d27a,#a9782a 45%,#f0cc6e 60%,#8c6020)}
+.pf-silver{background:linear-gradient(135deg,#f4f4f4,#9a9ea4 45%,#e6e8ea 60%,#7c8086)}
+.pf-black{background:#141012}
+.pf-oak{background:linear-gradient(90deg,#b98552,#d6a56f 40%,#a8723f)}
+.pf-white{background:#faf8f4}
 .dc{display:block;overflow:visible;width:calc(var(--w)*1px*var(--k));height:calc(var(--h)*1px*var(--k))}
 .shelf{position:relative}
 .crown{position:relative;z-index:4}
@@ -157,7 +177,7 @@ body.dragging-book{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.4s ease-in-out infinite alternate}
 @keyframes fl{0%{transform:scale(1,1)}50%{transform:scale(.92,1.08) skewX(2deg)}100%{transform:scale(1.04,.95) skewX(-2deg)}}
 .case.lit .shelf::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--glow,rgba(255,200,120,.2)),transparent 65%);pointer-events:none}
-.samplenote{margin:0;padding:8px 14px;background:#24120a;color:#d9bfae;font-size:13px;text-align:center}
+.samplenote{margin:0;padding:8px 14px;background:var(--k1,#24120a);color:#d9bfae;font-size:13px;text-align:center}
 .floor{height:70px;background:repeating-linear-gradient(90deg,#3d2416 0 2px,#5b3822 2px 160px,#53321e 160px 162px,#62402a 162px 300px),#5b3822;box-shadow:inset 0 14px 18px -6px rgba(0,0,0,.6);border-top:10px solid #2b170c}
 </style>
  <section class="case" id="case" aria-label="Bookcase">
@@ -356,6 +376,57 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
  </form>
 </dialog>
 
+<dialog id="caseDlg">
+ <form id="caseForm">
+  <h2>Bookcase colour</h2>
+  <div><div class="lab">Finishes</div><div class="swatches" id="cSw"></div></div>
+  <div><div class="lab">Or pick any colour</div><div class="colr"><input type="color" id="cCol" aria-label="Bookcase colour"></div></div>
+  <div class="acts"><div></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
+ </form>
+</dialog>
+
+<dialog id="badgeDlg">
+ <form id="badgeForm">
+  <h2>Book club badge</h2>
+  <label class="f">Book club name<input id="bgText" maxlength="32" autocomplete="off" placeholder="e.g. Tuesday Readers"></label>
+  <div><div class="lab">Style</div><div class="seg">
+   <label><input type="radio" name="bgs" value="pin"><span>Enamel pin</span></label>
+   <label><input type="radio" name="bgs" value="seal"><span>Wax seal</span></label>
+   <label><input type="radio" name="bgs" value="logo"><span>Club logo</span></label>
+  </div></div>
+  <div id="bgColRow"><div class="lab">Colour</div><div class="colr" id="bgSw"><input type="color" id="bgCol" aria-label="Badge colour"></div></div>
+  <label class="drop" id="bgDrop" hidden><span id="bgLogoPrev" class="ph0"></span><span><b>Club logo</b><small>Choose an image, or drop one here.</small></span><input id="bgFile" type="file" accept="image/*" hidden></label>
+  <div><div class="lab">Preview</div><div id="bgPrev" style="padding:16px;border-radius:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"></div></div>
+  <div class="acts"><div><button type="button" class="sbtn danger" id="bgDel">Remove badge</button></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
+ </form>
+</dialog>
+
+<dialog id="goalDlg">
+ <form id="goalForm">
+  <h2>Reading goal</h2>
+  <label class="f"><span>How many books do you want to read in <span id="glYear"></span>?</span><input id="glNum" type="number" min="1" max="999" inputmode="numeric" required></label>
+  <p class="hint" id="glInfo"></p>
+  <p class="hint">A book counts when it has a finished date this year. Moving a book to Read fills in today’s date for you.</p>
+  <div class="acts"><div><button type="button" class="sbtn danger" id="glDel">Remove goal</button></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
+ </form>
+</dialog>
+
+<dialog id="photoDlg">
+ <form id="photoForm">
+  <h2 id="phHead">Add a small photo</h2>
+  <label class="drop" id="phDrop"><span id="phPrev" class="ph0"></span><span><b>Photo</b><small>Choose a photo, or drop one here.</small></span><input id="phFile" type="file" accept="image/*" hidden></label>
+  <div><div class="lab">Frame</div><div class="seg">
+   <label><input type="radio" name="pfr" value="gold"><span>Gilt</span></label>
+   <label><input type="radio" name="pfr" value="silver"><span>Silver</span></label>
+   <label><input type="radio" name="pfr" value="black"><span>Black</span></label>
+   <label><input type="radio" name="pfr" value="oak"><span>Oak</span></label>
+   <label><input type="radio" name="pfr" value="white"><span>White</span></label>
+  </div></div>
+  <label class="f" id="phShelfRow">Put it on<select id="phShelf"></select></label>
+  <div class="acts"><div><button type="button" class="sbtn danger" id="phDel">Remove</button></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
+ </form>
+</dialog>
+
 <dialog id="decoDlg">
  <form id="decoForm">
   <h2>Lights &amp; plants</h2>
@@ -474,6 +545,7 @@ const BW={thin:24,med:34,thick:46};
 const sorted=k=>books.filter(b=>b.status===k).sort((a,b)=>a.order-b.order);
 
 function bookHTML(b,q){
+ if(b.deco==='photo')return `<button class="bk deco" data-id="${esc(b.id)}" title="Photo" aria-label="Photo" draggable="false"><span class="pf pf-${esc(b.frame||'gold')}" style="--ar:${Math.min(1.5,Math.max(.6,+b.aspect||.8))}"><img src="${urlOf(b.img)}" alt=""></span></button>`;
  if(b.deco){const n=esc(DECO[b.deco]?.name||'Plant');return `<button class="bk deco" data-id="${esc(b.id)}" title="${n}" aria-label="${n}" draggable="false">${decoSvg(b.deco,b.pot)}</button>`}
  const match=!q||(b.title+' '+(b.author||'')).toLowerCase().includes(q);
  const tip=esc(b.title+(b.author?' — '+b.author:''));
@@ -498,7 +570,7 @@ function render(){
  const nR=sorted('reading').filter(isBook).length,nD=sorted('read').filter(isBook).length;
   const yr=new Date().getFullYear(),thisYear=books.filter(b=>isBook(b)&&b.status==='read'&&(b.finished||'').startsWith(yr)).length;
  $('counts').textContent=sample?'Your reading life, shelved.':`${nD} read${thisYear?` · ${thisYear} finished in ${yr}`:''} · ${nR} on the go`;
- renderWall();renderLights();
+ renderWall();renderLights();applyGoal();
 }
 function picHTML(p){
  const tilt=((hash(p.id)%7)-3)*.6;
@@ -626,7 +698,7 @@ qsa('dialog:not(#viewDlg)').forEach(d=>d.addEventListener('click',e=>{if(e.targe
 document.querySelector('.scene').addEventListener('click',e=>{
  const pl=e.target.closest('[data-shelf]');if(pl)return openShelf(shelves.find(x=>x.id===pl.dataset.shelf));
  const a=e.target.closest('[data-add]');if(a)return openBook(null,a.dataset.add);
- const b=e.target.closest('.bk[data-id]');if(b){const rec=books.find(x=>x.id===b.dataset.id);if(rec?.deco)return openItem(rec);if(rec)return openView(rec,b);return openBook(rec,SAMPLES.find(s=>s.id===b.dataset.id)?.status)}
+ const b=e.target.closest('.bk[data-id]');if(b){const rec=books.find(x=>x.id===b.dataset.id);if(rec?.deco==='photo')return openPhoto(rec);if(rec?.deco)return openItem(rec);if(rec)return openView(rec,b);return openBook(rec,SAMPLES.find(s=>s.id===b.dataset.id)?.status)}
  const h=e.target.closest('[data-hang]');if(h)return openPic(null,h.dataset.hang);
  const p=e.target.closest('[data-pic]');if(p)return openPic(pics.find(x=>x.id===p.dataset.pic));
 });
@@ -650,7 +722,7 @@ function dropTarget(px,py){
 }
 function startDrag(){
  const d=drag;d.on=true;d.src.classList.add('dragging');document.body.classList.add('dragging-book');
- const g=d.src.querySelector('.sp,.fc,.dc').cloneNode(true);g.classList.add("dragghost");document.body.appendChild(g);d.ghost=g;moveDrag(d.x,d.y);
+ const g=d.src.querySelector('.sp,.fc,.dc,.pf').cloneNode(true);g.classList.add("dragghost");document.body.appendChild(g);d.ghost=g;moveDrag(d.x,d.y);
  try{navigator.vibrate?.(15)}catch{}
 }
 function moveDrag(px,py){
@@ -795,15 +867,15 @@ function decoSvg(kind,pot,pad=0,cls='dc'){const k=DECO[kind]||DECO.cactus,W=k.w,
 const isBook=b=>!b.deco;
 let decoPot='terracotta',itemEdit=null;
 const potRadios=(name,val)=>Object.entries(POTS).map(([k,[c]])=>`<label><input type="radio" name="${name}" value="${k}"${k===val?' checked':''}><span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};margin-right:6px;border:1px solid rgba(0,0,0,.2)"></i>${POTS[k][2]}</span></label>`).join('');
-const tiles=(sel,pot)=>Object.entries(DECO).map(([k,d])=>`<button type="button" data-kind="${k}" class="${k===sel?'on':''}">${decoSvg(k,pot,0,'')}<span>${d.name}</span></button>`).join('');
+const tiles=(sel,pot,photo)=>Object.entries(DECO).map(([k,d])=>`<button type="button" data-kind="${k}" class="${k===sel?'on':''}">${decoSvg(k,pot,0,'')}<span>${d.name}</span></button>`).join('')+(photo?`<button type="button" data-photo="1"><svg viewBox="0 0 60 74" width="52" height="64"><rect x="4" y="4" width="52" height="66" fill="#d6a84a"/><rect x="10" y="10" width="40" height="54" fill="#8fb3c9"/><circle cx="30" cy="30" r="8" fill="#f2dcc2"/><path d="M14 64c2-14 10-20 16-20s14 6 16 20z" fill="#5b7f9a"/></svg><span>Small photo</span></button>`:'');
 $('decoBtn').onclick=()=>{const f=$('decoForm');f.lt.value=lights.style;f.lw.value=lights.where;$('ltWhere').hidden=lights.style==='off';
  $('dShelf').innerHTML=shelves.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
- $('dPot').innerHTML=potRadios('dpot',decoPot);$('dGrid').innerHTML=tiles(null,decoPot);$('decoDlg').showModal()};
+ $('dPot').innerHTML=potRadios('dpot',decoPot);$('dGrid').innerHTML=tiles(null,decoPot,1);$('decoDlg').showModal()};
 $('decoForm').addEventListener('change',async e=>{const f=$('decoForm');
- if(e.target.name==='dpot'){decoPot=e.target.value;$('dGrid').innerHTML=tiles(null,decoPot);return}
+ if(e.target.name==='dpot'){decoPot=e.target.value;$('dGrid').innerHTML=tiles(null,decoPot,1);return}
  if(e.target.name==='lt'||e.target.name==='lw'){lights={...lights,style:f.lt.value,where:f.lw.value};$('ltWhere').hidden=lights.style==='off';renderLights();await save('settings',lights)}});
 $('decoForm').onsubmit=e=>{e.preventDefault();$('decoDlg').close()};
-$('dGrid').onclick=async e=>{const b=e.target.closest('[data-kind]');if(!b)return;const sh=$('dShelf').value||'reading';
+$('dGrid').onclick=async e=>{if(e.target.closest('[data-photo]')){const sh=$('dShelf').value;$('decoDlg').close();return openPhoto(null,sh)}const b=e.target.closest('[data-kind]');if(!b)return;const sh=$('dShelf').value||'reading';
  const rec={id:uid(),deco:b.dataset.kind,pot:decoPot,status:sh,order:Math.max(-1,...sorted(sh).map(x=>x.order))+1,created:Date.now()};
  books.push(rec);$('decoDlg').close();render();await save('books',rec);toast(`Added a ${DECO[rec.deco].name.toLowerCase()} to ${shelfName(sh)} — drag it wherever you like`)};
 function openItem(rec){itemEdit=rec;fillItem();$('itemDlg').showModal()}
@@ -889,9 +961,13 @@ async function makeStory(){
  x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=10;
  let fs=96;x.font=`800 ${fs}px "Playfair Display", Georgia, serif`;while(x.measureText(caseTitle()).width>W-120&&fs>50){fs-=4;x.font=`800 ${fs}px "Playfair Display", Georgia, serif`}
  x.fillText(caseTitle(),W/2,190);
- x.font='400 40px Karla, sans-serif';x.fillText(ell(x,$('counts').textContent,W-120),W/2,254);x.shadowBlur=0;x.shadowColor='transparent';
+ let ty=200;
+ if(badge.on&&badge.text){ty+=26;await drawBadge(x,W/2,ty+26);ty+=58}
+ x.fillStyle=wi;x.textAlign='center';x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=10;
+ x.font='400 40px Karla, sans-serif';ty+=54;x.fillText(ell(x,$('counts').textContent,W-120),W/2,ty);x.shadowBlur=0;x.shadowColor='transparent';
+ const gl=goalState();if(gl){ty+=50;x.font='700 32px Karla, sans-serif';x.fillStyle=wi;x.fillText(gl.text,W/2,ty);const bw2=560,bx2=(W-bw2)/2;ty+=20;x.fillStyle=wi==='#f7ecd9'?'rgba(247,236,217,.25)':'rgba(29,21,18,.18)';rr(x,bx2,ty,bw2,16,8);x.fill();x.fillStyle=grad(x,bx2,0,bx2+bw2,0,[[0,'#e3b450'],[1,'#f2d488']]);if(gl.pct>0){rr(x,bx2,ty,Math.max(16,bw2*gl.pct),16,8);x.fill()}ty+=16}
  // pictures on the wall
- let top=310;
+ let top=Math.max(310,ty+50);
  const ps=pics.slice().sort((a,b)=>a.order-b.order).slice(0,3),ims=await Promise.all(ps.map(p=>loadBmp(p.img)));
  const fr=ps.map((p,i)=>{const im=ims[i];if(!im)return null;const d=dims(im),ar=Math.min(2,Math.max(.5,d.w/d.h)),b=p.frame==='gold'?20:16,m=p.mat?24:0,ih=230-2*b-2*m;return{p,im,b,m,iw:ih*ar,ih,ow:ih*ar+2*m+2*b,oh:230}}).filter(Boolean);
  if(fr.length){
@@ -911,9 +987,9 @@ async function makeStory(){
  }
  // bookcase layout: shrink the books until every shelf fits
  const NS=shelves.length,cx0=100,cw=W-200,side=28,innerX=cx0+side,innerW=cw-2*side,crownH=46,plH=NS>4?54:70,plinthH=70,bottom=floorY+26;
- const smp=!books.some(isBook),lists=shelves.map(sh=>smp?[...SAMPLES.filter(s=>s.status===sh.id),...sorted(sh.id)]:sorted(sh.id));
+ const CP=casePal(caseSet.color),smp=!books.some(isBook),lists=shelves.map(sh=>smp?[...SAMPLES.filter(s=>s.status===sh.id),...sorted(sh.id)]:sorted(sh.id));
  const hasCover=b=>b.cover||safeUrl(b.coverUrl);
- const bw=(b,f)=>b.deco?(DECO[b.deco]||DECO.cactus).w*f:b.face==='front'?176*f*(hasCover(b)?(+b.aspect||.66):.66):(BW[b.thick]||34)*f;
+ const bw=(b,f)=>b.deco==='photo'?104*f*Math.min(1.5,Math.max(.6,+b.aspect||.8)):b.deco?(DECO[b.deco]||DECO.cactus).w*f:b.face==='front'?176*f*(hasCover(b)?(+b.aspect||.66):.66):(BW[b.thick]||34)*f;
  const lay=(list,f)=>{const L=[[]];let w=0;for(const b of list){const v=bw(b,f);if(w+v>innerW-20*f&&L.at(-1).length){L.push([]);w=0}L.at(-1).push([b,v]);w+=v+3*f}return L};
  const avail=bottom-top-crownH-NS*plH-plinthH;let f=1.9,L,more=0;const rows=()=>L.reduce((n,l)=>n+l.length,0);
  for(;;){L=lists.map(l=>lay(l,f));if(rows()*226*f<=avail||f<=.75)break;f-=.05}
@@ -921,24 +997,26 @@ async function makeStory(){
  const moreAt=new Map();for(let i=L.length-1;i>=0&&rows()>maxRows;i--)while(L[i].length>1&&rows()>maxRows){const cut=L[i].pop();moreAt.set(i,(moreAt.get(i)||0)+cut.length)}
  const rowH=210*f,bd=16*f,caseH=crownH+NS*plH+rows()*(rowH+bd)+plinthH,caseTop=bottom-caseH;
  // preload covers
- const PADS=70,dimg=new Map();await Promise.all([...new Set(L.flat(2).map(p=>p[0]).filter(v=>v&&v.deco).map(v=>v.deco+'|'+(v.pot||'terracotta')))].map(key=>new Promise(res=>{const[kd,pt]=key.split('|'),im=new Image();im.onload=()=>{dimg.set(key,im);res()};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(decoSvg(kd,pt,PADS,''))})));
+ const PADS=70,dimg=new Map(),pimg=new Map();await Promise.all(L.flat(2).map(p=>p[0]).filter(v=>v&&v.deco==='photo').map(async v=>pimg.set(v.id,await loadBmp(v.img))));await Promise.all([...new Set(L.flat(2).map(p=>p[0]).filter(v=>v&&v.deco&&v.deco!=='photo').map(v=>v.deco+'|'+(v.pot||'terracotta')))].map(key=>new Promise(res=>{const[kd,pt]=key.split('|'),im=new Image();im.onload=()=>{dimg.set(key,im);res()};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(decoSvg(kd,pt,PADS,''))})));
  const bm=new Map();await Promise.all(L.flat(2).map(p=>p[0]).filter(v=>v&&v.face==='front'&&hasCover(v)).map(async b=>bm.set(b.id,await loadBmp(b.cover||b.coverUrl))));
  // carcass
  x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=50;x.shadowOffsetY=20;
- x.fillStyle=grad(x,cx0,0,cx0+cw,0,[[0,'#55301a'],[.08,'#7a4726'],[.5,'#6b3d20'],[.92,'#7a4726'],[1,'#55301a']]);x.fillRect(cx0,caseTop+crownH,cw,caseH-crownH);x.shadowColor='transparent';
- x.fillStyle=grad(x,0,caseTop,0,caseTop+crownH,[[0,'#8a5530'],[.6,'#5e341b'],[1,'#3e200f']]);x.fillRect(cx0-34,caseTop,cw+68,crownH);
- x.fillStyle=grad(x,0,bottom-plinthH,0,bottom,[[0,'#7a4726'],[1,'#4a2814']]);x.fillRect(cx0-28,bottom-plinthH,cw+56,plinthH);x.fillStyle='#8f5a33';x.fillRect(cx0-28,bottom-plinthH,cw+56,5);
+ x.fillStyle=grad(x,cx0,0,cx0+cw,0,[[0,CP.ce],[.08,CP.cl],[.5,CP.cm],[.92,CP.cl],[1,CP.ce]]);x.fillRect(cx0,caseTop+crownH,cw,caseH-crownH);x.shadowColor='transparent';
+ x.fillStyle=grad(x,0,caseTop,0,caseTop+crownH,[[0,CP.c1],[.6,CP.c2],[1,CP.c3]]);x.fillRect(cx0-34,caseTop,cw+68,crownH);
+ x.fillStyle=grad(x,0,bottom-plinthH,0,bottom,[[0,CP.p1],[1,CP.p2]]);x.fillRect(cx0-28,bottom-plinthH,cw+56,plinthH);x.fillStyle=CP.pt;x.fillRect(cx0-28,bottom-plinthH,cw+56,5);
  let y=caseTop+crownH;const strandYs=[];
  shelves.forEach((sh,si)=>{const k=sh.id;
-  x.fillStyle=grad(x,0,y,0,y+plH,[[0,'#5a321b'],[1,'#6b3d20']]);x.fillRect(innerX,y,innerW,plH);
+  x.fillStyle=grad(x,0,y,0,y+plH,[[0,CP.b1],[1,CP.cm]]);x.fillRect(innerX,y,innerW,plH);
   const n=smp?0:sorted(k).filter(isBook).length,py=y+(plH-44)/2;x.font='700 30px Karla, sans-serif';const label=ell(x,sh.name+(n?' · '+n:''),innerW-80),tw=x.measureText(label).width+40;
   x.fillStyle=grad(x,0,py,0,py+44,[[0,'#f2d488'],[1,'#b8892f']]);x.fillRect(W/2-tw/2,py,tw,44);x.fillStyle='#2b1a08';x.textAlign='center';x.fillText(label,W/2,py+32);
   y+=plH;
   L[si].forEach((line,li)=>{
-   x.fillStyle=grad(x,0,y,0,y+rowH,[[0,'#24120a'],[.15,'#3b2012'],[1,'#3b2012']]);x.fillRect(innerX,y,innerW,rowH);
-   x.fillStyle=grad(x,0,y+rowH,0,y+rowH+bd,[[0,'#b07a48'],[.2,'#7d4b28'],[1,'#5a3219']]);x.fillRect(innerX,y+rowH,innerW,bd);
+   x.fillStyle=grad(x,0,y,0,y+rowH,[[0,CP.k1],[.15,CP.k2],[1,CP.k2]]);x.fillRect(innerX,y,innerW,rowH);
+   x.fillStyle=grad(x,0,y+rowH,0,y+rowH+bd,[[0,CP.d1],[.2,CP.d2],[1,CP.d3]]);x.fillRect(innerX,y+rowH,innerW,bd);
    const base=y+rowH;let bx=innerX+10*f;if(li===0)strandYs.push(y);
    for(const[b,w]of line){
+    if(b.deco==='photo'){const h=104*f,pad=6*f,im=pimg.get(b.id),fc={gold:grad(x,bx,base-h,bx+w,base,[[0,'#f3d27a'],[.45,'#a9782a'],[.6,'#f0cc6e'],[1,'#8c6020']]),silver:grad(x,bx,base-h,bx+w,base,[[0,'#f4f4f4'],[.45,'#9a9ea4'],[.6,'#e6e8ea'],[1,'#7c8086']]),black:'#141012',oak:grad(x,bx,0,bx+w,0,[[0,'#b98552'],[.4,'#d6a56f'],[1,'#a8723f']]),white:'#faf8f4'}[b.frame]||'#141012';
+     x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;x.shadowOffsetX=3;x.shadowOffsetY=5;x.fillStyle=fc;x.fillRect(bx,base-h,w,h);x.shadowColor='transparent';x.shadowOffsetX=x.shadowOffsetY=0;if(im)coverDraw(x,im,bx+pad,base-h+pad,w-2*pad,h-2*pad);bx+=w+3*f;continue}
     if(b.deco){const d=DECO[b.deco]||DECO.cactus,im=dimg.get(b.deco+'|'+(b.pot||'terracotta'));if(im)x.drawImage(im,bx-PADS*f,base-(d.h+PADS)*f,(d.w+2*PADS)*f,(d.h+2*PADS)*f);bx+=w+3*f;continue}
     const c=b.color||PAL[hash(b.title)%PAL.length],t=ink(c);
     if(b.face==='front'){
@@ -989,6 +1067,88 @@ $('snapBtn').onclick=async()=>{
  btn.disabled=false;lbl.textContent='Snap for your story';
 };
 
+/* ---------- bookcase colour ---------- */
+const mixc=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return toHex(...A.map((v,i)=>v+(B[i]-v)*t))};
+function casePal(base){if(!/^#[0-9a-f]{6}$/i.test(base||''))base='#6b3d20';const L=lum(base),W='#ffffff',K='#000000',k2=mixc(base,K,L>.6?.16:.45),light=lum(k2)>.42;
+ return{ce:mixc(base,K,.2),cl:mixc(base,W,.12),cm:base,c1:mixc(base,W,.18),c2:mixc(base,K,.12),c3:mixc(base,K,.42),p1:mixc(base,W,.1),p2:mixc(base,K,.3),pt:mixc(base,W,.2),b1:mixc(base,K,.15),
+  k1:mixc(base,K,L>.6?.32:.66),k2,d1:mixc(base,W,.3),d2:base,d3:mixc(base,K,.18),slot:light?'rgba(40,30,25,.45)':'rgba(247,236,217,.42)',slottx:light?'#4a3a30':'#ead6c8'}}
+const FINISHES=[['Walnut','#6b3d20'],['Oak','#b9844f'],['Cherry','#7a2f22'],['Ebony','#2a2426'],['Painted white','#efebe3'],['Sage','#7d9478'],['Navy','#2b3a55'],['Teal','#2f6b6b'],['Blush','#d9a3a8'],['Mustard','#c99a2e']];
+let caseSet={id:'case',color:'#6b3d20'},caseDraft=null;
+function applyCase(c){const P=casePal(c.color),st=$('case').style;for(const[k,v]of Object.entries(P))st.setProperty('--'+k,v)}
+$('mCase').onclick=()=>{caseDraft={...caseSet};$('cCol').value=caseDraft.color;
+ $('cSw').innerHTML=FINISHES.map(([n,c],i)=>{const P=casePal(c);return `<button type="button" data-fin="${i}" title="${n}" aria-label="${n}" style="background:linear-gradient(${P.c1},${P.cm} 18%,${P.cm});padding:7px"><span style="display:block;height:100%;border-radius:3px;background:linear-gradient(${P.k1},${P.k2} 45%,${P.d1} 45%,${P.d3} 55%,${P.k2} 55%)"></span></button>`}).join('');
+ $('caseDlg').showModal()};
+$('cSw').onclick=e=>{const b=e.target.closest('[data-fin]');if(!b)return;caseDraft.color=FINISHES[+b.dataset.fin][1];$('cCol').value=caseDraft.color;applyCase(caseDraft)};
+$('cCol').oninput=e=>{caseDraft.color=e.target.value;applyCase(caseDraft)};
+$('caseForm').onsubmit=async e=>{e.preventDefault();caseSet={...caseDraft};$('caseDlg').close();await save('settings',caseSet)};
+$('caseDlg').addEventListener('close',()=>applyCase(caseSet));
+
+/* ---------- book club badge ---------- */
+let badge={id:'badge',on:false,text:'',style:'pin',color:'#2d4a6b',img:null},bdraft=null;
+const BADGE_COLS=['#2d4a6b','#7a2e2e','#2f5a45','#3b2f5c','#c9a227','#b4466b','#1f1f24'];
+const initials=t=>String(t).split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,3).map(w=>w[0].toUpperCase()).join('')||'BC';
+function sealSvg(c,txt){let d='';for(let i=0;i<=36;i++){const a=i/36*Math.PI*2,r=21+(i%2?1.6:0)+Math.sin(i*2.3)*.8;d+=(i?'L':'M')+(24+Math.cos(a)*r).toFixed(1)+' '+(24+Math.sin(a)*r).toFixed(1)}
+ const tx=ink(c);return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}Z" fill="${c}"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="${tx}" stroke-opacity=".35" stroke-width="1.4"/><circle cx="24" cy="24" r="17" fill="${mixc(c,'#000000',.15)}" opacity=".35"/><text x="24" y="29" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="800" font-size="${txt.length>2?11:14}" fill="${tx}" fill-opacity=".9">${esc(txt)}</text></svg>`}
+function badgeHTML(b){const t=esc(b.text);
+ if(b.style==='seal')return `<span class="bdg seal">${sealSvg(b.color,initials(b.text))}<span class="bt">${t}</span></span>`;
+ if(b.style==='logo'&&b.img)return `<span class="bdg logo"><img src="${urlOf(b.img)}" alt=""><span class="bt">${t}</span></span>`;
+ return `<span class="bdg pin" style="--bc:${b.color};--bk:${ink(b.color)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 1 2 2 0 0 0-2-1H4zm2 2v11h4a4 4 0 0 1 1 .2V7a1 1 0 0 0-1-1zm12 0h-4a1 1 0 0 0-1 1v10.2a4 4 0 0 1 1-.2h4z"/></svg><span class="bt">${t}</span></span>`}
+function applyBadge(){const el=$('badge'),on=badge.on&&badge.text;el.hidden=!on;el.innerHTML=on?badgeHTML(badge):'';el.setAttribute('aria-label',on?`Book club: ${badge.text}. Edit badge`:'')}
+function fillBadge(){const b=bdraft,f=$('badgeForm');f.bgs.value=b.style;$('bgCol').value=b.color;$('bgDrop').hidden=b.style!=='logo';$('bgColRow').hidden=b.style==='logo';setPrev($('bgLogoPrev'),b.img);
+ const pv=$('bgPrev');pv.style.background=wall.base;pv.style.setProperty('--wi',wallInk());pv.style.setProperty('--ws','none');
+ pv.innerHTML=b.text?badgeHTML(b.style==='logo'&&!b.img?{...b,style:'pin'}:b):`<span style="color:var(--wi);font-size:14px">Type your book club’s name to see it here.</span>`}
+$('mBadge').onclick=$('badge').onclick=()=>{bdraft={...badge,on:true};$('bgText').value=bdraft.text;$('bgDel').hidden=!badge.on;
+ if(!$('bgSw').querySelector('[data-bc]'))$('bgSw').insertAdjacentHTML('beforeend',BADGE_COLS.map(c=>`<button type="button" data-bc="${c}" aria-label="Colour ${c}" style="width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:${c}"></button>`).join(''));
+ fillBadge();$('badgeDlg').showModal()};
+$('bgText').oninput=e=>{bdraft.text=e.target.value.trim();fillBadge()};
+$('bgCol').oninput=e=>{bdraft.color=e.target.value;fillBadge()};
+$('bgSw').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;bdraft.color=b.dataset.bc;fillBadge()});
+$('badgeForm').addEventListener('change',e=>{if(e.target.name==='bgs'){bdraft.style=e.target.value;fillBadge()}});
+async function takeLogo(file){if(!file||!file.type.startsWith('image/'))return;try{const r=await processImage(file,300);bdraft.img=r.blob;fillBadge()}catch{toast('Couldn’t read that image — try a JPEG or PNG.')}}
+$('bgFile').onchange=e=>takeLogo(e.target.files[0]);
+$('bgDrop').addEventListener('dragover',e=>e.preventDefault());$('bgDrop').addEventListener('drop',e=>{e.preventDefault();takeLogo(e.dataTransfer.files[0])});
+$('badgeForm').onsubmit=async e=>{e.preventDefault();if(!bdraft.text){toast('Add your book club’s name first.');return}if(bdraft.style==='logo'&&!bdraft.img){toast('Choose a logo image, or pick another style.');return}
+ badge={...bdraft,on:true};applyBadge();$('badgeDlg').close();await save('settings',badge)};
+$('bgDel').onclick=async()=>{badge={...badge,on:false};applyBadge();$('badgeDlg').close();await save('settings',badge)};
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+async function drawBadge(x,cx,cy){const b=badge,wi=wallInk();x.save();x.textBaseline='middle';
+ if(b.style==='pin'||(b.style==='logo'&&!b.img)){x.font='700 30px Karla, sans-serif';const t=ell(x,b.text,640),w=x.measureText(t).width+86,h=58,X=cx-w/2,Y=cy-h/2;
+  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=4;rr(x,X,Y,w,h,h/2);x.fillStyle=b.color;x.fill();x.shadowColor='transparent';x.lineWidth=5;x.strokeStyle='#d9b45a';x.stroke();
+  const ic=ink(b.color);x.fillStyle=ic;x.fillRect(X+24,cy-10,13,20);x.fillRect(X+39,cy-10,13,20);x.fillStyle=b.color;x.fillRect(X+27,cy-6,7,1.6);x.fillRect(X+42,cy-6,7,1.6);
+  x.fillStyle=ic;x.textAlign='left';x.fillText(t,X+62,cy+1)}
+ else{x.font='700 32px Karla, sans-serif';const t=ell(x,b.text,620),tw=x.measureText(t).width,w=74+16+tw,X=cx-w/2;
+  if(b.style==='seal'){const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sealSvg(b.color,initials(b.text)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '))});if(im){x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=8;x.drawImage(im,X-6,cy-43,86,86);x.shadowColor='transparent'}}
+  else{const im=await loadBmp(b.img);x.save();x.beginPath();x.arc(X+37,cy,34,0,7);x.closePath();x.fillStyle='#fff';x.fill();x.clip();if(im)coverDraw(x,im,X+3,cy-34,68,68);x.restore();x.lineWidth=6;x.strokeStyle='#d9b45a';x.beginPath();x.arc(X+37,cy,34,0,7);x.stroke()}
+  x.fillStyle=wi;x.textAlign='left';x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=8;x.fillText(t,X+90,cy+1)}
+ x.restore()}
+
+/* ---------- reading goal ---------- */
+let goal={id:'goal',target:0,year:0},goalSeen=null;
+function goalState(){const yr=new Date().getFullYear();if(!goal.target||goal.year!==yr)return null;const n=books.filter(b=>isBook(b)&&(b.finished||'').startsWith(String(yr))).length;
+ return{n,t:goal.target,yr,pct:Math.min(1,n/goal.target),text:n>=goal.target?`Goal reached: ${n} of ${goal.target} books in ${yr}`:`${n} of ${goal.target} books read in ${yr}`}}
+function applyGoal(){const g=goalState();$('goalBar').hidden=!g;if(!g){goalSeen=null;return}$('goalTxt').textContent=g.text;$('goalFill').style.width=(g.pct*100).toFixed(1)+'%';
+ if(goalSeen!==null&&goalSeen<g.t&&g.n>=g.t)toast(`You’ve hit your ${g.yr} reading goal of ${g.t} books!`);goalSeen=g.n}
+$('mGoal').onclick=$('goalBar').onclick=()=>{const yr=new Date().getFullYear();$('glYear').textContent=yr;$('glNum').value=goal.year===yr&&goal.target?goal.target:'';$('glDel').hidden=!(goal.target&&goal.year===yr);
+ const n=books.filter(b=>isBook(b)&&(b.finished||'').startsWith(String(yr))).length;$('glInfo').textContent=`You’ve finished ${n} book${n===1?'':'s'} so far this year.`;$('goalDlg').showModal()};
+$('goalForm').onsubmit=async e=>{e.preventDefault();const t=Math.round(+$('glNum').value);if(!(t>=1&&t<=999))return;goal={id:'goal',target:t,year:new Date().getFullYear()};goalSeen=null;applyGoal();$('goalDlg').close();await save('settings',goal)};
+$('glDel').onclick=async()=>{goal={id:'goal',target:0,year:0};applyGoal();$('goalDlg').close();await save('settings',goal)};
+
+/* ---------- small photo frames on the shelves ---------- */
+let photoEdit=null,phDraft={};
+function openPhoto(rec,shelf){photoEdit=rec||null;phDraft={img:rec?.img||null,aspect:rec?.aspect};const f=$('photoForm');f.reset();
+ $('phHead').textContent=rec?'Edit photo':'Add a small photo';f.pfr.value=rec?.frame||'gold';$('phDel').hidden=!rec;$('phShelfRow').hidden=!!rec;
+ $('phShelf').innerHTML=shelves.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('phShelf').value=shelves.some(x=>x.id===shelf)?shelf:'reading';
+ setPrev($('phPrev'),phDraft.img);$('photoDlg').showModal()}
+async function takeShelfPhoto(file){if(!file||!file.type.startsWith('image/'))return;try{const r=await processImage(file,700);phDraft={img:r.blob,aspect:r.aspect};setPrev($('phPrev'),r.blob)}catch{toast('Couldn’t read that image — try a JPEG or PNG.')}}
+$('phFile').onchange=e=>takeShelfPhoto(e.target.files[0]);
+$('phDrop').addEventListener('dragover',e=>e.preventDefault());$('phDrop').addEventListener('drop',e=>{e.preventDefault();takeShelfPhoto(e.dataTransfer.files[0])});
+$('mPhoto').onclick=()=>openPhoto(null,'reading');
+$('photoForm').onsubmit=async e=>{e.preventDefault();if(!phDraft.img){toast('Choose a photo first.');return}const fr=$('photoForm').pfr.value;
+ let rec=photoEdit;if(rec)Object.assign(rec,{img:phDraft.img,aspect:phDraft.aspect,frame:fr});
+ else{const sh=$('phShelf').value||'reading';rec={id:uid(),deco:'photo',img:phDraft.img,aspect:phDraft.aspect,frame:fr,status:sh,order:Math.max(-1,...sorted(sh).map(x=>x.order))+1,created:Date.now()};books.push(rec)}
+ $('photoDlg').close();render();await save('books',rec);if(!photoEdit)toast(`Photo added to ${shelfName(rec.status)} — drag it wherever you like`)};
+$('phDel').onclick=async()=>{const r=photoEdit;if(!r)return;books=books.filter(x=>x!==r);$('photoDlg').close();render();await remove('books',r.id);toast('Photo removed',async()=>{books.push(r);await save('books',r);render()})};
+
 /* ---------- back up & restore ---------- */
 let lastBackup=0,pendingImport=null,readyFile=null;
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -999,10 +1159,10 @@ async function packRec(r){const o={...r};for(const k of BLOBF)if(o[k]instanceof 
 function unpackRec(r){if(!r||typeof r!=='object'||typeof r.id!=='string')return null;const o={...r};for(const k of BLOBF)if(k in o)o[k]=typeof o[k]==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(o[k])?dataToBlob(o[k]):null;if('coverUrl'in o&&!safeUrl(o.coverUrl))o.coverUrl='';return o}
 const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d===1?'yesterday':`${d} days ago`};
 function showBackupInfo(){const n=books.filter(isBook).length;$('lastBk').textContent=lastBackup?`Last backed up ${ago(lastBackup)}.`:'Not backed up yet.';
- $('bkInfo').textContent=`${n} book${n===1?'':'s'}, ${pics.length} picture${pics.length===1?'':'s'}, your shelves, wallpaper, plants and lights. `+(lastBackup?`Last backup: ${ago(lastBackup)}.`:'You haven’t saved a backup yet.')}
+ $('bkInfo').textContent=`${n} book${n===1?'':'s'}, ${pics.length} picture${pics.length===1?'':'s'}, your shelves, photos, plants, lights, colours, badge and goal. `+(lastBackup?`Last backup: ${ago(lastBackup)}.`:'You haven’t saved a backup yet.')}
 $('mBackup').onclick=()=>{readyFile=null;$('bkSave').textContent='Save a backup file';pendingImport=null;$('bkSummary').hidden=$('bkActs').hidden=true;$('bkFile').value='';showBackupInfo();$('backupDlg').showModal()};
 async function buildBackup(){
- const sets=[wall,owner,{id:'shelves',list:shelves},lights];
+ const sets=[wall,owner,{id:'shelves',list:shelves},lights,caseSet,badge,goal];
  const data={app:'my-bookcase',version:1,exported:new Date().toISOString(),books:await Promise.all(books.map(packRec)),pictures:await Promise.all(pics.map(packRec)),settings:await Promise.all(sets.map(packRec))};
  const name=`bookcase-backup-${localDate()}.json`;return new File([JSON.stringify(data)],name,{type:'application/json'});
 }
@@ -1030,16 +1190,16 @@ async function applyImport(mode){
  const data=pendingImport;if(!data)return;
  const nb=data.books.map(unpackRec).filter(r=>r&&(r.title||r.deco)),np=(data.pictures||[]).map(unpackRec).filter(r=>r&&r.img),ns=(data.settings||[]).map(unpackRec).filter(Boolean);
  if(mode==='replace'){if(idb)for(const st of['books','pictures','settings'])try{await tx(st,'readwrite',x=>{x.clear()})}catch{}books=[];pics=[];
-  wall={id:'wall',base:'#6a2230',pattern:'damask',img:null,fill:false,avg:null};owner={id:'owner',name:''};lights={id:'lights',style:'off',where:'top'};shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}];
-  for(const st of ns){if(st.id==='wall')wall={...wall,...st};if(st.id==='owner')owner=st;if(st.id==='lights')lights={...lights,...st};if(st.id==='shelves'&&Array.isArray(st.list)&&st.list.length)shelves=st.list.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Shelf').slice(0,40)}))}
+  wall={id:'wall',base:'#6a2230',pattern:'damask',img:null,fill:false,avg:null};owner={id:'owner',name:''};lights={id:'lights',style:'off',where:'top'};caseSet={id:'case',color:'#6b3d20'};badge={id:'badge',on:false,text:'',style:'pin',color:'#2d4a6b',img:null};goal={id:'goal',target:0,year:0};shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}];
+  for(const st of ns){if(st.id==='wall')wall={...wall,...st};if(st.id==='owner')owner=st;if(st.id==='lights')lights={...lights,...st};if(st.id==='case')caseSet={...caseSet,...st};if(st.id==='badge')badge={...badge,...st};if(st.id==='goal')goal={...goal,...st};if(st.id==='shelves'&&Array.isArray(st.list)&&st.list.length)shelves=st.list.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Shelf').slice(0,40)}))}
   for(const f of['reading','read'])if(!shelves.some(x=>x.id===f))shelves.push({id:f,name:f==='read'?'Read':'Reading now'});
-  await save('settings',[wall,owner,lights]);if(lastBackup)await save('settings',{id:'backup',at:lastBackup});
+  await save('settings',[wall,owner,lights,caseSet,badge,goal]);if(lastBackup)await save('settings',{id:'backup',at:lastBackup});
  }else{const inc=ns.find(x=>x.id==='shelves');if(inc&&Array.isArray(inc.list))for(const x of inc.list)if(x&&typeof x.id==='string'&&!shelves.some(y=>y.id===x.id))shelves.push({id:x.id,name:String(x.name||'Shelf').slice(0,40)})}
  await saveShelves();
  const bm=new Map(books.map(b=>[b.id,b]));nb.forEach(b=>{if(mode==='replace'||!bm.has(b.id))bm.set(b.id,b)});books=[...bm.values()];
  const pm=new Map(pics.map(p=>[p.id,p]));np.forEach(p=>{if(mode==='replace'||!pm.has(p.id))pm.set(p.id,p)});pics=[...pm.values()];
  await save('books',books);if(pics.length)await save('pictures',pics);
- applyWall(wall);applyName();render();$('backupDlg').close();pendingImport=null;
+ applyWall(wall);applyName();applyCase(caseSet);applyBadge();render();$('backupDlg').close();pendingImport=null;
  toast(`Restored — ${books.filter(isBook).length} books on your shelves`);
 }
 $('bkMerge').onclick=()=>applyImport('merge');
@@ -1083,8 +1243,8 @@ addEventListener('claude:export',e=>e.detail.setRows('#case',books.filter(isBook
 applyWall(wall);render();
 (async()=>{
  try{idb=await openDB();let sets;[books,pics,sets]=await Promise.all([getAll('books'),getAll('pictures'),getAll('settings')]);
-  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
-  applyWall(wall);applyName();render();showBackupInfo();
+  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='case')caseSet={...caseSet,...s};if(s.id==='badge')badge={...badge,...s};if(s.id==='goal')goal={...goal,...s};if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
+  applyWall(wall);applyName();applyCase(caseSet);applyBadge();render();showBackupInfo();
   // a gentle reminder, at most once a day, when there's something worth backing up
   const due=books.filter(isBook).length>=3&&(!lastBackup||Date.now()-lastBackup>14*864e5);let nagged=0;try{nagged=+localStorage.getItem('bk-nag')||0}catch{}
   if(due&&Date.now()-nagged>864e5){try{localStorage.setItem('bk-nag',Date.now())}catch{}setTimeout(()=>toast(lastBackup?`Your last backup was ${ago(lastBackup)} — save a fresh one from ☰ → Back up & restore`:'Tip: save a backup of your books from ☰ → Back up & restore'),1500)}}
