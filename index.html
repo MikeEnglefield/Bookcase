@@ -618,13 +618,23 @@ const toHex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).
 let idb=null;
 const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('bookcase',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['books','pictures','settings'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
 const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(st,mode),out=fn(t.objectStore(st));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
-const getAll=st=>idb?tx(st,'readonly',s=>s.getAll()):Promise.resolve([]);
-async function save(st,recs){if(!idb)return;try{await tx(st,'readwrite',s=>{[].concat(recs).forEach(r=>s.put(r))});askPersist()}catch(e){toast('Couldn’t save — your browser may be out of space.')}}
+// Images are stored as raw bytes, not Blobs: iPhone Safari can lose Blobs kept in the browser's storage after a reload.
+const IMGF=['cover','img'];
+async function serRec(r){let o=r;for(const k of IMGF)if(r[k]instanceof Blob){if(o===r)o={...r};try{o[k]={__bin:await r[k].arrayBuffer(),type:r[k].type||'image/jpeg'}}catch{o[k]=null}}return o}
+function desRec(r){for(const k of IMGF){const v=r&&r[k];if(v&&v.__bin){const b=new Blob([v.__bin],{type:v.type||'image/jpeg'});b.__checked=1;r[k]=b}}return r}
+const getAll=st=>idb?tx(st,'readonly',s=>s.getAll()).then(a=>(a||[]).map(desRec)):Promise.resolve([]);
+// convert anything saved the old way; an image that can no longer be read is dropped (search covers are fetched again)
+async function upgradeImages(){let changed=false;for(const[st,list]of[['books',books],['pictures',pics],['settings',[wall,badge]]]){const fix=[];
+ for(const r of list){let touched=false;for(const k of IMGF){const v=r[k];if(!(v instanceof Blob)||v.__checked)continue;try{const ab=await v.arrayBuffer();if(!ab.byteLength)throw 0;v.__checked=1;touched=true}catch{r[k]=null;touched=true;changed=true}}if(touched)fix.push(r)}
+ if(fix.length)await save(st,fix)}
+ return changed}
+async function save(st,recs){if(!idb)return;try{const arr=await Promise.all([].concat(recs).map(serRec));await tx(st,'readwrite',s=>{arr.forEach(r=>s.put(r))});askPersist()}catch(e){toast('Couldn’t save — your browser may be out of space.')}}
 async function remove(st,id){if(idb)try{await tx(st,'readwrite',s=>s.delete(id))}catch{}}
 let persistAsked=false;
 function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage?.persist?.()}catch{}}
 
 const urls=new WeakMap();
+addEventListener('error',e=>{const im=e.target;if(im?.tagName!=='IMG'||!im.src.startsWith('blob:'))return;const card=im.closest('.bk[data-id]');if(!card)return;const b=books.find(x=>x.id===card.dataset.id);if(!b||!(b.cover instanceof Blob))return;b.cover=null;render();save('books',b);if(safeUrl(b.coverUrl))fetchImageBlob(b.coverUrl).then(async bl=>{if(!bl)return;const r=await processImage(new File([bl],'cover.jpg',{type:bl.type}),900);Object.assign(b,{cover:r.blob,aspect:r.aspect});await save('books',b);render()}).catch(()=>{})},true);
 const urlOf=b=>{if(!b)return'';if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
 
 /* ---------- image handling ---------- */
@@ -744,7 +754,7 @@ $('lkRes').onclick=async e=>{
  $('lkRes').innerHTML='';$('lkMsg').textContent=`Filled in “${d.title}”${d.cover_i?' — fetching the cover…':'. No cover on Open Library, so add a photo if you like.'}`;
  if(!d.cover_i)return;
  const url=`https://covers.openlibrary.org/b/id/${+d.cover_i}-L.jpg`;
- try{const r=await fetch(url);if(!r.ok)throw 0;const blob=await r.blob();await takeCover(new File([blob],'cover.jpg',{type:blob.type||'image/jpeg'}))}
+ try{const blob=await fetchImageBlob(url);if(!blob)throw 0;await takeCover(new File([blob],'cover.jpg',{type:blob.type||'image/jpeg'}))}
  catch{Object.assign(draft,{cover:null,coverUrl:url,aspect:.66});setPrev($('bPrev'),url);if(!edit)$('bookForm').face.value='front'}
  $('lkMsg').textContent=`Filled in “${d.title}”. Check the details, then save.`;
 };
@@ -1050,9 +1060,11 @@ $('nameBtn').onclick=()=>{$('nName').value=owner.name;$('nameDlg').showModal();$
 $('nameForm').onsubmit=async e=>{e.preventDefault();owner={id:'owner',name:$('nName').value.trim().slice(0,40)};applyName();$('nameDlg').close();await save('settings',owner)};
 
 /* ---------- story snapshot (1080 × 1920) ---------- */
+const relay=u=>'https://wsrv.nl/?url='+encodeURIComponent(u);
+async function fetchImageBlob(u){for(const url of[u,relay(u)]){try{const r=await fetch(url);if(!r.ok)continue;const b=await r.blob();if(b.type.startsWith('image/')&&b.size>200)return b}catch{}}return null}
 async function loadBmp(src){
  try{if(src instanceof Blob)return await createImageBitmap(src);const u=safeUrl(src);if(!u)return null;
-  return await new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u})}catch{return null}
+  const im=await new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u});if(im)return im;const b=await fetchImageBlob(u);return b?await createImageBitmap(b):null}catch{return null}
 }
 const dims=b=>({w:b.naturalWidth||b.width,h:b.naturalHeight||b.height});
 function coverDraw(x,im,dx,dy,dw,dh){const{w,h}=dims(im),k=Math.max(dw/w,dh/h),sw=dw/k,sh=dh/k;x.drawImage(im,(w-sw)/2,(h-sh)/2,sw,sh,dx,dy,dw,dh)}
@@ -1081,44 +1093,37 @@ async function makeStory(){
  x.fillStyle=wi;x.textAlign='center';x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=10;
  x.font='400 40px Karla, sans-serif';ty+=54;x.fillText(ell(x,$('counts').textContent,W-120),W/2,ty);x.shadowBlur=0;x.shadowColor='transparent';
  const gl=goalState();if(gl){ty+=50;x.font='700 32px Karla, sans-serif';x.fillStyle=wi;x.fillText(gl.text,W/2,ty);const bw2=560,bx2=(W-bw2)/2;ty+=20;x.fillStyle=wi==='#f7ecd9'?'rgba(247,236,217,.25)':'rgba(29,21,18,.18)';rr(x,bx2,ty,bw2,16,8);x.fill();x.fillStyle=grad(x,bx2,0,bx2+bw2,0,[[0,'#e3b450'],[1,'#f2d488']]);if(gl.pct>0){rr(x,bx2,ty,Math.max(16,bw2*gl.pct),16,8);x.fill()}ty+=16}
- // pictures on the wall
- let top=Math.max(310,ty+50);
- const ps=pics.slice().sort((a,b)=>a.order-b.order).slice(0,3),ims=await Promise.all(ps.map(p=>loadBmp(p.img)));
- const fr=ps.map((p,i)=>{const im=ims[i];if(!im)return null;const d=dims(im),ar=Math.min(2,Math.max(.5,d.w/d.h)),b=p.frame==='gold'?20:16,m=p.mat?24:0,ih=230-2*b-2*m;return{p,im,b,m,iw:ih*ar,ih,ow:ih*ar+2*m+2*b,oh:230}}).filter(Boolean);
- if(fr.length){
-  const gap=60,tot=fr.reduce((s,f)=>s+f.ow,0)+gap*(fr.length-1),k=Math.min(1,(W-140)/tot);let px=(W-tot*k)/2;const fy=top+40;
-  for(const f of fr){const ow=f.ow*k,oh=f.oh*k,cx=px+ow/2;
-   x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=2;x.beginPath();x.moveTo(px+ow*.27,fy+2);x.lineTo(cx,fy-34);x.lineTo(px+ow*.73,fy+2);x.stroke();
-   x.fillStyle='#c9a24a';x.beginPath();x.arc(cx,fy-36,6,0,7);x.fill();
-   x.save();x.translate(cx,fy+oh/2);x.rotate(((hash(f.p.id)%7)-3)*.6*Math.PI/180);x.translate(-ow/2,-oh/2);
-   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=24;x.shadowOffsetY=10;
-   x.fillStyle={gold:grad(x,0,0,ow,oh,[[0,'#f3d27a'],[.45,'#a9782a'],[.6,'#f0cc6e'],[1,'#8c6020']]),black:'#141012',oak:grad(x,0,0,ow,0,[[0,'#b98552'],[.4,'#d6a56f'],[1,'#a8723f']]),white:'#faf8f4'}[f.p.frame]||'#141012';
-   x.fillRect(0,0,ow,oh);x.shadowColor='transparent';
-   const b=f.b*k,m=f.m*k;if(m){x.fillStyle='#f4efe6';x.fillRect(b,b,ow-2*b,oh-2*b)}
-   coverDraw(x,f.im,b+m,b+m,f.iw*k,f.ih*k);x.restore();
-   if(f.p.caption){x.font='700 26px Karla, sans-serif';const t=ell(x,f.p.caption,ow+20),tw=x.measureText(t).width+28;x.fillStyle=grad(x,0,fy+oh+16,0,fy+oh+58,[[0,'#efd081'],[1,'#b88a33']]);x.fillRect(cx-tw/2,fy+oh+16,tw,42);x.fillStyle='#2b1a08';x.fillText(t,cx,fy+oh+46)}
-   px+=ow+gap*k}
-  top=fy+fr[0].oh*k+(fr.some(f=>f.p.caption)?90:50);
- }
- // bookcase layout: shrink the books until every shelf fits
- const topOn=look.reading==='neon',caseShelves=topOn?shelves.filter(x=>x.id!=='reading'):shelves,NS=caseShelves.length,neonH=topOn?120:0,cx0=100,cw=W-200,side=28,innerX=cx0+side,innerW=cw-2*side,crownH=46,plH=NS>4?54:70,plinthH=70,bottom=floorY+26;
- const CP=casePal(caseSet.color),smp=!books.some(isBook),lists=caseShelves.map(sh=>smp?[...SAMPLES.filter(s=>s.status===sh.id),...sorted(sh.id)]:sorted(sh.id)),topList=topOn?(smp?[...SAMPLES.filter(s=>s.status==='reading'),...sorted('reading')]:sorted('reading')):[];
- const hasCover=b=>b.cover||safeUrl(b.coverUrl);
- const CDW={ticker:175,flip:150,calendar:92,chalk:136,plaque:150},bw=(b,f)=>b.deco==='countdown'?Math.max(CDW[b.cdStyle]||150,b.img?92*Math.min(1.5,Math.max(.6,+b.aspect||.8)):0)*f:b.deco==='photo'?104*f*Math.min(1.5,Math.max(.6,+b.aspect||.8)):b.deco?(DECO[b.deco]||DECO.cactus).w*f:b.face==='front'?176*f*(hasCover(b)?(+b.aspect||.66):.66):(BW[b.thick]||34)*f;
- const lay=(list,f)=>{const L=[[]];let w=0;for(const b of list){const v=bw(b,f);if(w+v>innerW-20*f&&L.at(-1).length){L.push([]);w=0}L.at(-1).push([b,v]);w+=v+3*f}return L};
- const avail=bottom-top-crownH-NS*plH-plinthH-neonH;let f=1.9,L,TL=[],more=0;const rows=()=>L.reduce((n,l)=>n+l.length,0)+(topOn?TL.length:0);
- for(;;){L=lists.map(l=>lay(l,f));TL=topOn?lay(topList,f).slice(0,2):[];if(rows()*226*f<=avail||f<=.75)break;f-=.05}
- const maxRows=Math.max(2,Math.floor(avail/(226*f)));
- const moreAt=new Map();for(let i=L.length-1;i>=0&&rows()>maxRows;i--)while(L[i].length>1&&rows()>maxRows){const cut=L[i].pop();moreAt.set(i,(moreAt.get(i)||0)+cut.length)}
- const rowH=210*f,bd=16*f,caseH=crownH+NS*plH+(rows()-TL.length)*(rowH+bd)+plinthH,caseTop=bottom-caseH;
+ let top=ty+40;
+ // bookcase: copy exactly what's on screen (same shelves, rows and order), scaled to fit
+ const bottom=floorY+26,CP=casePal(caseSet.color),hasCover=b=>b.cover||safeUrl(b.coverUrl),innerX=0;
+ const wrapEl=$('casewrap'),caseEl=$('case'),crownEl=caseEl.querySelector('.crown'),plinthEl=caseEl.querySelector('.plinth'),tzEl=$('topZone'),R0=el=>el.getBoundingClientRect();
+ const cR=R0(caseEl),crR=R0(crownEl),tzR=tzEl.hidden?null:R0(tzEl);
+ const picEls=[...document.querySelectorAll('.pic[data-pic]')].filter(el=>el.offsetWidth),picRs=picEls.map(el=>R0(el));
+ const left0=Math.min(cR.left,crR.left,...picRs.map(r=>r.left)),right0=Math.max(cR.right,crR.right,...picRs.map(r=>r.right)),top0=Math.min(tzR?tzR.top:cR.top,cR.top,...picRs.map(r=>r.top-36)),bot0=Math.max(cR.bottom,...picRs.map(r=>r.bottom));
+ const kk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k'))||1;
+ const S=Math.min((W-80)/(right0-left0),(bottom-top-10)/(bot0-top0),3.2),OX=(W-(right0-left0)*S)/2,OY=bottom-(bot0-top0)*S;
+ const M=r=>({x:OX+(r.left-left0)*S,y:OY+(r.top-top0)*S,w:r.width*S,h:r.height*S});
+ const f=S*kk;
+ const items=[...wrapEl.querySelectorAll('.bk[data-id]')].map(el=>{const id=el.dataset.id,b=books.find(v=>v.id===id)||SAMPLES.find(v=>v.id===id),vis=el.querySelector('.cd,.sp,.fc,.dc,.pf');return b&&vis?{b,r:M(R0(vis))}:null}).filter(Boolean);
+ const PAIRS=items.map(it=>[it.b,0]);
  // preload covers
- const PAIRS=[...L.flat(2),...TL.flat(1)];const PADS=70,dimg=new Map(),pimg=new Map();await Promise.all(PAIRS.map(p=>p[0]).filter(v=>v&&(v.deco==='photo'||v.deco==='countdown')&&v.img).map(async v=>pimg.set(v.id,await loadBmp(v.img))));await Promise.all([...new Set(PAIRS.map(p=>p[0]).filter(v=>v&&v.deco&&DECO[v.deco]).map(v=>v.deco+'|'+(v.pot||'terracotta')))].map(key=>new Promise(res=>{const[kd,pt]=key.split('|'),im=new Image();im.onload=()=>{dimg.set(key,im);res()};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(decoSvg(kd,pt,PADS,''))})));
+ const PADS=70,dimg=new Map(),pimg=new Map();await Promise.all(PAIRS.map(p=>p[0]).filter(v=>v&&(v.deco==='photo'||v.deco==='countdown')&&v.img).map(async v=>pimg.set(v.id,await loadBmp(v.img))));await Promise.all([...new Set(PAIRS.map(p=>p[0]).filter(v=>v&&v.deco&&DECO[v.deco]).map(v=>v.deco+'|'+(v.pot||'terracotta')))].map(key=>new Promise(res=>{const[kd,pt]=key.split('|'),im=new Image();im.onload=()=>{dimg.set(key,im);res()};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(decoSvg(kd,pt,PADS,''))})));
  const bm=new Map();await Promise.all(PAIRS.map(p=>p[0]).filter(v=>v&&v.face==='front'&&hasCover(v)).map(async b=>bm.set(b.id,await loadBmp(b.cover||b.coverUrl))));
+ // wall pictures, hung where they are on screen
+ for(const el of picEls){const p=pics.find(v=>v.id===el.dataset.pic);if(!p)continue;const im=await loadBmp(p.img),fr=el.querySelector('.fr'),mat=el.querySelector('.mat'),img=el.querySelector('img'),r=M(R0(fr));
+  const fw=fr.offsetWidth*S,fh=fr.offsetHeight*S,cxp=r.x+r.w/2,cyp=r.y+r.h/2,tilt=((hash(p.id)%7)-3)*.6*Math.PI/180;
+  x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=Math.max(1.5,S);x.beginPath();x.moveTo(cxp-fw*.23,cyp-fh/2+2);x.lineTo(cxp,cyp-fh/2-26*S);x.lineTo(cxp+fw*.23,cyp-fh/2+2);x.stroke();x.fillStyle='#c9a24a';x.beginPath();x.arc(cxp,cyp-fh/2-28*S,4*S,0,7);x.fill();
+  x.save();x.translate(cxp,cyp);x.rotate(tilt);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=20*S;x.shadowOffsetY=8*S;
+  x.fillStyle={gold:grad(x,-fw/2,-fh/2,fw/2,fh/2,[[0,'#f3d27a'],[.45,'#a9782a'],[.6,'#f0cc6e'],[1,'#8c6020']]),black:'#141012',oak:grad(x,-fw/2,0,fw/2,0,[[0,'#b98552'],[.4,'#d6a56f'],[1,'#a8723f']]),white:'#faf8f4'}[p.frame]||'#141012';x.fillRect(-fw/2,-fh/2,fw,fh);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+  if(mat){const mw=mat.offsetWidth*S,mh=mat.offsetHeight*S;x.fillStyle='#f4efe6';x.fillRect(-mw/2,-mh/2,mw,mh)}
+  if(im&&img){const iw=img.offsetWidth*S,ih=img.offsetHeight*S;coverDraw(x,im,-iw/2,-ih/2,iw,ih)}x.restore();
+  const cap=el.querySelector('.cap');if(cap){const c=M(R0(cap));x.fillStyle=grad(x,0,c.y,0,c.y+c.h,[[0,'#efd081'],[1,'#b88a33']]);x.fillRect(c.x,c.y,c.w,c.h);x.fillStyle='#2b1a08';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${13*S}px Karla, sans-serif`;x.fillText(ell(x,cap.textContent,c.w-8*S),c.x+c.w/2,c.y+c.h/2+S);x.textBaseline='alphabetic'}}
  // carcass
+ const C=M(cR),CR=M(crR),PL=M(R0(plinthEl)),cBot=CR.y+CR.h;
  x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=50;x.shadowOffsetY=20;
- x.fillStyle=grad(x,cx0,0,cx0+cw,0,[[0,CP.ce],[.08,CP.cl],[.5,CP.cm],[.92,CP.cl],[1,CP.ce]]);x.fillRect(cx0,caseTop+crownH,cw,caseH-crownH);x.shadowColor='transparent';
- x.fillStyle=grad(x,0,caseTop,0,caseTop+crownH,[[0,CP.c1],[.6,CP.c2],[1,CP.c3]]);x.fillRect(cx0-34,caseTop,cw+68,crownH);
- x.fillStyle=grad(x,0,bottom-plinthH,0,bottom,[[0,CP.p1],[1,CP.p2]]);x.fillRect(cx0-28,bottom-plinthH,cw+56,plinthH);x.fillStyle=CP.pt;x.fillRect(cx0-28,bottom-plinthH,cw+56,5);
+ x.fillStyle=grad(x,C.x,0,C.x+C.w,0,[[0,CP.ce],[.08,CP.cl],[.5,CP.cm],[.92,CP.cl],[1,CP.ce]]);x.fillRect(C.x,cBot,C.w,PL.y-cBot);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+ x.fillStyle=grad(x,0,CR.y,0,CR.y+CR.h,[[0,CP.c1],[.6,CP.c2],[1,CP.c3]]);x.fillRect(CR.x,CR.y,CR.w,CR.h);
+ x.fillStyle=grad(x,0,PL.y,0,PL.y+PL.h,[[0,CP.p1],[1,CP.p2]]);x.fillRect(PL.x,PL.y,PL.w,PL.h);x.fillStyle=CP.pt;x.fillRect(PL.x,PL.y,PL.w,4*S);
  const drawCD=(b,bx,w,base)=>{const cx=bx+w/2,q=cdParts(b.when)||{big:'',sub:''},st=b.cdStyle||'ticker',sh=()=>{x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8;x.shadowOffsetY=3},ns=()=>{x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0};x.textAlign='center';x.textBaseline='alphabetic';
   if(st==='flip'){const cw2=31*f,ch=27*f,g=4*f,tot=4*cw2+3*g,x0=cx-tot/2,top=base-12*f-ch;
    if(q.past){x.font=`500 ${16*f}px Oswald, sans-serif`;const t=(q.big+' '+q.sub).trim(),tw2=x.measureText(t).width+20*f;sh();rr(x,cx-tw2/2,base-30*f,tw2,30*f,4*f);x.fillStyle='#202024';x.fill();ns();x.fillStyle='#fff';x.fillText(t,cx,base-9*f)}
@@ -1161,29 +1166,24 @@ async function makeStory(){
     bx+=w+3*f;
    }
  };
- // books standing on top of the bookcase, under a neon sign
- if(topOn){const sh=shelves.find(x=>x.id==='reading');TL.forEach((line,i)=>{const lw=line.reduce((a,[,w])=>a+w+3*f,0);line.cx=Math.max(0,(innerW-20*f-lw)/2);drawLine(line,caseTop+1-i*rowH*.94)});
-  const nc=(NEONS[look.neon]||NEONS.pink)[1],ny=caseTop-Math.max(1,TL.length)*rowH*.94-34;let fs=96;x.font=`400 ${fs}px Yellowtail, "Brush Script MT", cursive`;while(x.measureText(sh.name).width>W-160&&fs>48){fs-=4;x.font=`400 ${fs}px Yellowtail, "Brush Script MT", cursive`}
-  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';for(const[bl,c]of[[60,nc],[34,nc],[18,nc],[6,'#fff']]){x.shadowColor=c;x.shadowBlur=bl;x.fillText(sh.name,W/2,ny)}x.shadowBlur=0;x.shadowColor='transparent'}
- let y=caseTop+crownH;const strandYs=[];
- caseShelves.forEach((sh,si)=>{const k=sh.id;
-  x.fillStyle=grad(x,0,y,0,y+plH,[[0,CP.b1],[1,CP.cm]]);x.fillRect(innerX,y,innerW,plH);
-  const n=smp?0:sorted(k).filter(isBook).length,py=y+(plH-44)/2;x.font='700 30px Karla, sans-serif';const label=ell(x,sh.name+(n?' · '+n:''),innerW-80),tw=x.measureText(label).width+40;
-  const PQ=PLAQUES[look.plaque]||PLAQUES.brass;x.fillStyle=grad(x,0,py,0,py+44,[[0,PQ[1]],[1,PQ[2]]]);x.fillRect(W/2-tw/2,py,tw,44);x.fillStyle=PQ[3];x.textAlign='center';x.fillText(label,W/2,py+32);
-  y+=plH;
-  L[si].forEach((line,li)=>{
-   x.fillStyle=grad(x,0,y,0,y+rowH,[[0,CP.k1],[.15,CP.k2],[1,CP.k2]]);x.fillRect(innerX,y,innerW,rowH);
-   x.fillStyle=grad(x,0,y+rowH,0,y+rowH+bd,[[0,CP.d1],[.2,CP.d2],[1,CP.d3]]);x.fillRect(innerX,y+rowH,innerW,bd);
-   const base=y+rowH;if(li===0)strandYs.push(y);drawLine(line,base);
-   const more=moreAt.get(si);if(more&&li===L[si].length-1){x.fillStyle='#f7ecd9';x.textAlign='right';x.font=`700 ${Math.max(22,16*f)}px Karla, sans-serif`;x.fillText(`+ ${more} more`,innerX+innerW-14,base-20)}
-   y+=rowH+bd;
-  });
- });
+ // bands, name plates and shelves, where they sit on screen
+ const strandYs=[];
+ for(const el of caseEl.querySelectorAll('.plaque,.addshelf,.samplenote')){if(el.hidden)continue;const r=M(R0(el));if(!r.h)continue;x.fillStyle=grad(x,0,r.y,0,r.y+r.h,[[0,CP.b1],[1,CP.cm]]);x.fillRect(r.x,r.y,r.w,r.h)}
+ const PQ=PLAQUES[look.plaque]||PLAQUES.brass;
+ for(const el of caseEl.querySelectorAll('.plq')){const r=M(R0(el)),t=el.querySelector('b')?.textContent||'';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=4*S;x.shadowOffsetY=2*S;x.fillStyle=grad(x,0,r.y,0,r.y+r.h,[[0,PQ[1]],[1,PQ[2]]]);x.fillRect(r.x,r.y,r.w,r.h);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+  x.fillStyle=PQ[3];x.textAlign='center';x.textBaseline='middle';x.font=`700 ${14*S}px Karla, sans-serif`;x.fillText(ell(x,t,r.w-14*S),r.x+r.w/2,r.y+r.h/2+S);x.textBaseline='alphabetic'}
+ for(const el of caseEl.querySelectorAll('.shelf')){const r=M(R0(el)),cell=el.querySelector('.bk,.add'),rowS=(cell?R0(cell).height:210*kk)*S,bdS=rowS*16/210,n=Math.max(1,Math.round((r.h-bdS)/(rowS+bdS)));strandYs.push([r.x,r.y,r.w]);
+  for(let i=0;i<n;i++){const y=r.y+i*(rowS+bdS);x.fillStyle=grad(x,0,y,0,y+rowS,[[0,CP.k1],[.15,CP.k2],[1,CP.k2]]);x.fillRect(r.x,y,r.w,rowS);x.fillStyle=grad(x,0,y+rowS,0,y+rowS+bdS,[[0,CP.d1],[.2,CP.d2],[1,CP.d3]]);x.fillRect(r.x,y+rowS,r.w,bdS)}}
+ // neon sign above the books on top
+ if(tzR){const nEl=$('neonSign');if(nEl){const r=M(R0(nEl)),t=nEl.textContent,nc=(NEONS[look.neon]||NEONS.pink)[1];let fs=(parseFloat(getComputedStyle(nEl).fontSize)||48)*S;x.font=`400 ${fs}px Yellowtail, "Brush Script MT", cursive`;while(x.measureText(t).width>W-100&&fs>30){fs-=3;x.font=`400 ${fs}px Yellowtail, "Brush Script MT", cursive`}
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';for(const[bl,c]of[[60,nc],[34,nc],[18,nc],[6,'#fff']]){x.shadowColor=c;x.shadowBlur=bl;x.fillText(t,r.x+r.w/2,r.y+r.h/2)}x.shadowBlur=0;x.shadowColor='transparent';x.textBaseline='alphabetic'}}
+ // everything on the shelves (and on top), each where it sits on screen
+ for(const it of items){const line=[[it.b,it.r.w]];line.cx=it.r.x-10*f;drawLine(line,it.r.y+it.r.h)}
  // fairy lights
  if(lights.style!=='off'){const cols=LCOL[lights.style]||LCOL.warm,k2=f*1.1;
   const draw=(x0,y0,w,sg=16*k2)=>{const{d,pts}=strand(w,sg,26*k2);x.save();x.translate(x0,y0);x.strokeStyle='#2f3a24';x.lineWidth=2;x.stroke(new Path2D(d));
    pts.forEach(([px,py],i)=>{const c=cols[i%cols.length],cy=py+4*k2,g=x.createRadialGradient(px,cy,0,px,cy,13*k2);g.addColorStop(0,c);g.addColorStop(1,c+'00');x.globalAlpha=.55;x.fillStyle=g;x.beginPath();x.arc(px,cy,13*k2,0,7);x.fill();x.globalAlpha=1;x.fillStyle='#3a3a2a';x.fillRect(px-1.6*k2,py-1,3.2*k2,3*k2);x.fillStyle=c;x.beginPath();x.ellipse(px,cy,3.4*k2,4.6*k2,0,0,7);x.fill()});x.restore()};
-  draw(cx0-34,caseTop+5,cw+68,9);if(lights.where==='all')strandYs.forEach(yy=>draw(innerX,yy,innerW))}
+  draw(CR.x,CR.y+5*f,CR.w,6*f);if(lights.where==='all')strandYs.forEach(([sx,sy,sw])=>draw(sx,sy,sw))}
  // date on the floor
  x.textAlign='center';x.fillStyle='rgba(247,236,217,.8)';x.font='700 32px Karla, sans-serif';
  x.fillText(new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'}),W/2,H-62);
@@ -1421,8 +1421,8 @@ const menu=$('menu'),mBtn=$('menuBtn');
 function placeMenu(){const r=mBtn.getBoundingClientRect(),w=Math.min(290,innerWidth-24);
  let left=Math.min(r.right-w,innerWidth-12-w);left=Math.max(12,left);
  menu.style.left=left+'px';menu.style.right='auto';menu.style.top=(r.bottom+8)+'px';menu.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+'px'}
-addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});addEventListener('scroll',()=>{if(!menu.hidden)setMenu(false)},{passive:true});
-function setMenu(open){if(open){placeMenu();showBackupInfo()}menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
+addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});let menuY=0;addEventListener('scroll',()=>{if(!menu.hidden&&Math.abs(scrollY-menuY)>60)setMenu(false)},{passive:true});
+function setMenu(open){if(open){menuY=scrollY;placeMenu();showBackupInfo()}menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
 mBtn.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};
 menu.addEventListener('click',e=>{if(e.target.closest('button'))setMenu(false)});
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.mwrap'))setMenu(false)});
@@ -1456,6 +1456,8 @@ applyWall(wall);render();
  try{idb=await openDB();let sets;[books,pics,sets]=await Promise.all([getAll('books'),getAll('pictures'),getAll('settings')]);
   for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='look')look={...look,...s};if(s.id==='case')caseSet={...caseSet,...s};if(s.id==='badge')badge={...badge,...s};if(s.id==='goal')goal={...goal,...s};if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
   applyWall(wall);applyName();applyCase(caseSet);applyBadge();applyLook();render();showBackupInfo();
+  // covers found by search that couldn't be saved at the time: save them now, quietly
+  (async()=>{if(await upgradeImages())render();const todo=books.filter(b=>!b.cover&&safeUrl(b.coverUrl));let n=0;for(const b of todo){const blob=await fetchImageBlob(b.coverUrl);if(!blob)continue;try{const r=await processImage(new File([blob],'cover.jpg',{type:blob.type}),900);Object.assign(b,{cover:r.blob,aspect:r.aspect,avg:b.avg||r.avg});await save('books',b);n++}catch{}}if(n)render()})();
   // a gentle reminder, at most once a day, when there's something worth backing up
   const due=books.filter(isBook).length>=3&&(!lastBackup||Date.now()-lastBackup>14*864e5);let nagged=0;try{nagged=+localStorage.getItem('bk-nag')||0}catch{}
   if(due&&Date.now()-nagged>864e5){try{localStorage.setItem('bk-nag',Date.now())}catch{}setTimeout(()=>toast(lastBackup?`Your last backup was ${ago(lastBackup)} — save a fresh one from ☰ → Back up & restore`:'Tip: save a backup of your books from ☰ → Back up & restore'),1500)}}
