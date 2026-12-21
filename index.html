@@ -39,12 +39,12 @@ h1{font:800 clamp(26px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
 .btn{height:44px;padding:0 18px;border-radius:22px;border:0;font-weight:700;background:var(--brass);color:#2b1a08;text-shadow:none;display:inline-flex;align-items:center;gap:6px}
 .btn:disabled{opacity:.6;cursor:wait}
 .ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--wi) 10%,transparent);color:var(--wi);border:1.5px solid color-mix(in srgb,var(--wi) 55%,transparent)}
-.ibtn[aria-expanded=true]{background:var(--wi);color:#2b1a08}
+.ibtn[aria-expanded=true]{background:var(--brass);color:#2b1a08;border-color:var(--brass)}
 .namebtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-shadow:inherit;text-align:left;display:inline-flex;align-items:center;gap:10px}
 .namebtn svg{opacity:.55;flex:none}
 .namebtn:hover svg{opacity:1}
 .mwrap{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 24px));background:var(--paper);color:var(--ink);text-shadow:none;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:8px;display:grid;gap:2px}
+.menu{position:fixed;z-index:30;right:12px;top:72px;width:min(290px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);text-shadow:none;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:8px;display:grid;gap:2px}
 .menu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:0;background:none;border-radius:10px;text-align:left;font-size:16px;font-weight:600}
 .menu button:hover,.menu button:focus-visible{background:light-dark(#f4ecea,#2a2224)}
 .menu svg{width:20px;height:20px;flex:none;color:var(--wall2,#6a2230);opacity:.85}
@@ -301,6 +301,40 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
   </div>
   <div class="acts"><div></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
  </form>
+</dialog>
+
+<style>
+#viewDlg{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;background:transparent;box-shadow:none;border-radius:0;overflow:auto}
+#viewDlg::backdrop{background:rgba(20,6,10,.74);backdrop-filter:blur(3px)}
+.vwrap{min-height:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;padding:max(28px,env(safe-area-inset-top)) 18px 28px}
+#vCover{height:min(52vh,430px);aspect-ratio:.66;flex:none;position:relative;overflow:hidden;border-radius:2px 6px 6px 2px;box-shadow:0 30px 60px rgba(0,0,0,.6);will-change:transform;cursor:pointer}
+#vCover img{display:block;width:100%;height:100%;object-fit:cover}
+#vCover::after{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent)}
+#vCover .ph{gap:14px;padding:24px 18px}
+#vCover .ph b{font-size:clamp(22px,3.6vh,32px)}#vCover .ph i{font-size:16px}
+.vinfo{width:min(400px,100%);background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;display:grid;gap:8px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.vinfo h2{margin:0;font:800 clamp(24px,4vw,32px)/1.1 "Playfair Display",Georgia,serif}
+.vby{margin:0;color:var(--mute);font-size:17px}
+.vchip{justify-self:start;background:#6a2230;color:#f7ecd9;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700}
+.vstars{color:#d89a1c;font-size:22px;letter-spacing:2px;margin:0}
+.vdates{margin:0;color:var(--mute);font-size:14px}
+#vNotes{white-space:pre-wrap;max-height:28vh;overflow:auto;margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.vacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+@media(max-width:640px){.vwrap{gap:20px;align-content:center}#vCover{height:min(42vh,330px)}}
+</style>
+<dialog id="viewDlg" aria-label="Book">
+ <div class="vwrap">
+  <div id="vCover" title="Edit details"></div>
+  <div class="vinfo" id="vInfo">
+   <span class="vchip" id="vShelf"></span>
+   <h2 id="vTitle"></h2>
+   <p class="vby" id="vAuthor"></p>
+   <p class="vstars" id="vStars"></p>
+   <p class="vdates" id="vDates"></p>
+   <p id="vNotes"></p>
+   <div class="vacts"><button type="button" class="pbtn" id="vEdit">Edit details</button><button type="button" class="sbtn" id="vRead">Mark as read</button><button type="button" class="sbtn" id="vClose">Put it back</button></div>
+  </div>
+ </div>
 </dialog>
 
 <dialog id="decoDlg">
@@ -567,13 +601,13 @@ for(const[id,fn]of[['bDrop',takeCover],['pDrop',takePic]]){const el=$(id);
  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('hot')});el.addEventListener('dragleave',()=>el.classList.remove('hot'));
  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('hot');fn(e.dataTransfer.files[0])})}
 qsa('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-qsa('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+qsa('dialog:not(#viewDlg)').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 
 /* ---------- clicks on the room ---------- */
 document.querySelector('.scene').addEventListener('click',e=>{
  const pl=e.target.closest('[data-shelf]');if(pl)return openShelf(shelves.find(x=>x.id===pl.dataset.shelf));
  const a=e.target.closest('[data-add]');if(a)return openBook(null,a.dataset.add);
- const b=e.target.closest('.bk[data-id]');if(b){const rec=books.find(x=>x.id===b.dataset.id);if(rec?.deco)return openItem(rec);return openBook(rec,SAMPLES.find(s=>s.id===b.dataset.id)?.status)}
+ const b=e.target.closest('.bk[data-id]');if(b){const rec=books.find(x=>x.id===b.dataset.id);if(rec?.deco)return openItem(rec);if(rec)return openView(rec,b);return openBook(rec,SAMPLES.find(s=>s.id===b.dataset.id)?.status)}
  const h=e.target.closest('[data-hang]');if(h)return openPic(null,h.dataset.hang);
  const p=e.target.closest('[data-pic]');if(p)return openPic(pics.find(x=>x.id===p.dataset.pic));
 });
@@ -677,6 +711,47 @@ $('wFile').onchange=e=>takeWall(e.target.files[0]);
 $('wRemove').onclick=()=>{Object.assign(wdraft,{img:null,avg:null,fill:false});if(wdraft.pattern==='image')wdraft.pattern='plain';fillWall();applyWall(wdraft)};
 $('wallForm').onsubmit=async e=>{e.preventDefault();wall={...wdraft};$('wallDlg').close();await save('settings',wall)};
 $('wallDlg').addEventListener('close',()=>applyWall(wall));
+
+/* ---------- take a book off the shelf ---------- */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let viewRec=null,viewSrc=null;
+const fmtDate=d=>{try{return new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch{return d}};
+function fillView(){const r=viewRec,c=r.color||PAL[hash(r.title)%PAL.length],t=ink(c),img=r.cover?urlOf(r.cover):safeUrl(r.coverUrl);
+ $('vCover').innerHTML=img?`<img src="${esc(img)}" alt="Cover of ${esc(r.title)}">`:`<span class="ph" style="--c:${c};--t:${t}"><b>${esc(r.title)}</b><i>${esc(r.author)}</i></span>`;
+ $('vCover').style.aspectRatio=img?String(Math.min(1.2,Math.max(.45,+r.aspect||.66))):'.66';
+ $('vTitle').textContent=r.title;$('vAuthor').textContent=r.author?'by '+r.author:'';$('vAuthor').hidden=!r.author;
+ $('vShelf').textContent=shelfName(r.status);
+ $('vStars').textContent=r.rating?'★'.repeat(r.rating)+'☆'.repeat(5-r.rating):'';$('vStars').hidden=!r.rating;
+ $('vDates').textContent=[r.started&&'Started '+fmtDate(r.started),r.finished&&'Finished '+fmtDate(r.finished)].filter(Boolean).join(' · ');$('vDates').hidden=!$('vDates').textContent;
+ $('vNotes').textContent=r.notes||'';$('vNotes').hidden=!r.notes;$('vRead').hidden=r.status==='read';
+}
+function flight(from,to,spine){const sx=from.width/to.width,sy=from.height/to.height,dx=from.left-to.left,dy=from.top-to.top,lift=Math.min(40,from.height*.25);
+ const at=(x,y,turn)=>`perspective(1200px) translate(${x}px,${y}px) scale(${sx},${sy}) rotateY(${turn}deg)`;
+ return[{transform:at(dx,dy,spine?80:0),offset:0},{transform:at(dx,dy-lift,spine?70:0),offset:.25},{transform:'perspective(1200px) translate(0,0) scale(1,1) rotateY(0deg)',offset:1}]}
+function openView(rec,btn){
+ viewRec=rec;viewSrc=btn.querySelector('.sp,.fc');fillView();$('viewDlg').showModal();
+ const cov=$('vCover');cov.style.transformOrigin='0 0';
+ if(!reduceMotion&&viewSrc){const from=viewSrc.getBoundingClientRect(),to=cov.getBoundingClientRect();
+  if(from.width&&to.width){viewSrc.style.visibility='hidden';
+   cov.animate(flight(from,to,rec.face!=='front'),{duration:620,easing:'cubic-bezier(.22,.8,.25,1)'});
+   $('vInfo').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:260,fill:'backwards',easing:'ease-out'})}}
+ $('vEdit').focus({preventScroll:true});
+}
+async function closeView(animate=true){
+ const d=$('viewDlg');if(!d.open)return;const src=viewSrc&&viewSrc.isConnected?viewSrc:null,cov=$('vCover');
+ if(animate&&src&&!reduceMotion){const from=src.getBoundingClientRect(),to=cov.getBoundingClientRect();
+  if(from.width&&to.width){$('vInfo').animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+   const a=cov.animate(flight(from,to,viewRec?.face!=='front').reverse().map((k,i,arr)=>({...k,offset:1-k.offset})),{duration:460,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});
+   try{await a.finished}catch{}a.cancel();qsa('#vInfo').forEach(x=>x.getAnimations().forEach(g=>g.cancel()))}}
+ d.close();
+}
+$('viewDlg').addEventListener('close',()=>{if(viewSrc)viewSrc.style.visibility='';viewSrc=null});
+$('viewDlg').addEventListener('cancel',e=>{e.preventDefault();closeView()});
+$('viewDlg').addEventListener('click',e=>{if(e.target.classList.contains('vwrap')||e.target===e.currentTarget)closeView()});
+$('vClose').onclick=()=>closeView();
+const editFromView=async()=>{const r=viewRec;await closeView(false);openBook(r)};
+$('vEdit').onclick=editFromView;$('vCover').onclick=editFromView;
+$('vRead').onclick=async()=>{const r=viewRec;await placeBook(r.id,'read',null,true);fillView();viewSrc=$('case').querySelector(`.bk[data-id="${CSS.escape(r.id)}"] .sp, .bk[data-id="${CSS.escape(r.id)}"] .fc`);if(viewSrc)viewSrc.style.visibility='hidden'};
 
 /* ---------- plants & lights on the shelves ---------- */
 const POTS={terracotta:['#c4693d','#a9552f','Terracotta'],white:['#ece8e0','#cfc8ba','White'],sage:['#8fa58a','#748b70','Sage'],black:['#2b2829','#181617','Black'],blue:['#3f6c9c','#2f5682','Blue']};
@@ -897,7 +972,11 @@ $('snapBtn').onclick=async()=>{
 
 /* ---------- menu & search ---------- */
 const menu=$('menu'),mBtn=$('menuBtn');
-function setMenu(open){menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
+function placeMenu(){const r=mBtn.getBoundingClientRect(),w=Math.min(290,innerWidth-24);
+ let left=Math.min(r.right-w,innerWidth-12-w);left=Math.max(12,left);
+ menu.style.left=left+'px';menu.style.right='auto';menu.style.top=(r.bottom+8)+'px';menu.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+'px'}
+addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});addEventListener('scroll',()=>{if(!menu.hidden)setMenu(false)},{passive:true});
+function setMenu(open){if(open)placeMenu();menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
 mBtn.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};
 menu.addEventListener('click',e=>{if(e.target.closest('button'))setMenu(false)});
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.mwrap'))setMenu(false)});
