@@ -4,4 +4,4 @@ A reading log drawn as a bookcase. Add the books you are reading and have read, 
 
 Everything is saved in your browser on your own device.
 
-Live at https://mikeenglefield.github.io/bookcase/
+Live at https://mikeenglefield.github.io/Bookcase/
