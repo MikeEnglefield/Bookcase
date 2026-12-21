@@ -96,7 +96,12 @@ h1{font:800 clamp(34px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
 .crown{height:calc(34px*var(--k));margin:0 calc(-34px*var(--k));background:linear-gradient(#8a5530,#5e341b 60%,#3e200f);border-radius:3px 3px 0 0;box-shadow:0 6px 10px rgba(0,0,0,.35)}
 .plinth{height:calc(46px*var(--k));margin:0 calc(-28px*var(--k));background:linear-gradient(#7a4726,#4a2814);border-top:4px solid #8f5a33}
 .plaque{display:flex;justify-content:center;padding:12px 0 10px;background:linear-gradient(#5a321b,#6b3d20)}
-.plaque span{background:linear-gradient(#f2d488,#b8892f);color:#2b1a08;font:700 14px/1 Karla,sans-serif;padding:6px 14px;border-radius:2px;box-shadow:0 1px 0 #fff6 inset,0 2px 3px #0007}
+.plq{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:0;background:linear-gradient(#f2d488,#b8892f);color:#2b1a08;font:700 14px/1 Karla,sans-serif;padding:6px 14px;border-radius:2px;box-shadow:0 1px 0 #fff6 inset,0 2px 3px #0007;max-width:90%}
+.plq b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plq svg{opacity:.5;flex:none}.plq:hover svg{opacity:1}
+.addshelf{display:flex;justify-content:center;padding:14px 10px;background:linear-gradient(#5a321b,#6b3d20)}
+.addshelf button{min-height:44px;padding:0 18px;border:2px dashed rgba(247,236,217,.45);border-radius:6px;background:rgba(0,0,0,.15);color:#f1e0d0;font-weight:700}
+.addshelf button:hover{border-color:var(--brass);color:var(--brass)}
 .shelf{--row:calc(210px*var(--k));--bd:calc(16px*var(--k));display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--bd) 3px;padding:0 10px var(--bd);min-height:calc(var(--row) + var(--bd));
  background:repeating-linear-gradient(to bottom,#24120a 0,#3b2012 calc(28px*var(--k)),#3b2012 var(--row),#b07a48 var(--row),#7d4b28 calc(var(--row) + 3px),#5a3219 calc(var(--row) + var(--bd)));box-shadow:inset 10px 0 14px -8px #000a,inset -10px 0 14px -8px #000a}
 .shelf.over{outline:2px dashed var(--brass);outline-offset:-4px}
@@ -131,10 +136,8 @@ body.dragging-book{cursor:grabbing;-webkit-user-select:none;user-select:none}
 </style>
  <section class="case" id="case" aria-label="Bookcase">
   <div class="crown"></div>
-  <div class="plaque"><span id="lbl-reading">Reading now</span></div>
-  <div class="shelf" id="shelf-reading" data-k="reading"></div>
-  <div class="plaque"><span id="lbl-read">Read</span></div>
-  <div class="shelf" id="shelf-read" data-k="read"></div>
+  <div id="shelves"></div>
+  <div class="addshelf"><button id="addShelf">+ Add a shelf</button></div>
   <p class="samplenote" id="sampleNote" hidden>Sample books — add your own and these disappear.</p>
   <div class="plinth"></div>
  </section>
@@ -209,7 +212,7 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
    <label class="f">Title<input id="bTitle" required autocomplete="off"></label>
    <label class="f">Author<input id="bAuthor" autocomplete="off"></label>
   </div>
-  <div><div class="lab">Shelf</div><div class="seg"><label><input type="radio" name="status" value="reading" checked><span>Reading now</span></label><label><input type="radio" name="status" value="read"><span>Read</span></label></div></div>
+  <div><div class="lab">Shelf</div><div class="seg" id="bShelves"></div></div>
   <div><div class="lab">How it sits</div><div class="seg"><label><input type="radio" name="face" value="spine" checked><span>Spine out</span></label><label><input type="radio" name="face" value="front"><span>Cover facing out</span></label></div></div>
   <div class="row2">
    <div><div class="lab">Spine colour</div><div class="colr"><input type="color" id="bColor" value="#2d4a6b" aria-label="Spine colour"><button type="button" class="sbtn" id="bAuto">Match cover</button></div></div>
@@ -265,6 +268,16 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
    <button type="button" class="sbtn danger" id="wRemove">Remove picture</button>
   </div>
   <div class="acts"><div></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
+ </form>
+</dialog>
+
+<dialog id="shelfDlg">
+ <form id="shelfForm">
+  <h2 id="shHead">Add a shelf</h2>
+  <label class="f">Shelf name<input id="shName" maxlength="40" required autocomplete="off" placeholder="e.g. Want to read, Favourites, Signed copies"></label>
+  <div id="shMove" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="sbtn" id="shUp">↑ Move shelf up</button><button type="button" class="sbtn" id="shDown">↓ Move shelf down</button></div>
+  <label class="f" id="shToRow">Move its books to<select id="shTo"></select></label>
+  <div class="acts"><div><button type="button" class="sbtn danger" id="shDel">Remove shelf</button></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
  </form>
 </dialog>
 
@@ -348,14 +361,14 @@ function bookHTML(b,q){
 }
 function render(){
  const q=$('q').value.trim().toLowerCase(),sample=!books.length;
- for(const k of['reading','read']){
-  const list=sample?SAMPLES.filter(s=>s.status===k):sorted(k);
-  $('shelf-'+k).innerHTML=list.map(b=>bookHTML(b,q)).join('')+`<button class="add" data-add="${k}" aria-label="Add a book to ${k==='reading'?'Reading now':'Read'}"><span>+</span></button>`;
- }
+ const ids=new Set(shelves.map(x=>x.id));books.forEach(b=>{if(!ids.has(b.status))b.status='read'});
+ $('shelves').innerHTML=shelves.map(sh=>{
+  const list=sample?SAMPLES.filter(b=>b.status===sh.id):sorted(sh.id),n=sample?0:list.length,nm=esc(sh.name);
+  return `<div class="plaque"><button class="plq" data-shelf="${esc(sh.id)}" title="Rename, move or remove this shelf" aria-label="Edit the ${nm} shelf"><b>${nm}${n?' · '+n:''}</b><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8 1.9-.9z"/></svg></button></div><div class="shelf" data-k="${esc(sh.id)}">${list.map(b=>bookHTML(b,q)).join('')}<button class="add" data-add="${esc(sh.id)}" aria-label="Add a book to ${nm}"><span>+</span></button></div>`;
+ }).join('');
  $('sampleNote').hidden=!sample;
  const nR=sorted('reading').length,nD=sorted('read').length;
- $('lbl-reading').textContent=`Reading now${nR?' · '+nR:''}`;$('lbl-read').textContent=`Read${nD?' · '+nD:''}`;
- const yr=new Date().getFullYear(),thisYear=books.filter(b=>b.status==='read'&&(b.finished||'').startsWith(yr)).length;
+  const yr=new Date().getFullYear(),thisYear=books.filter(b=>b.status==='read'&&(b.finished||'').startsWith(yr)).length;
  $('counts').textContent=sample?'Your reading life, shelved.':`${nD} read${thisYear?` · ${thisYear} finished in ${yr}`:''} · ${nR} on the go`;
  renderWall();
 }
@@ -382,14 +395,15 @@ function openBook(b,status){
  draft={cover:edit?.cover||null,coverUrl:edit?.coverUrl||'',aspect:edit?.aspect,avg:edit?.avg,rating:edit?.rating||0,colorSet:!!edit};
  $('lkQ').value='';$('lkRes').innerHTML='';$('lkMsg').textContent='Pick a result to fill in the details and cover. Book data from Open Library.';
  const f=$('bookForm');f.reset();
+ $('bShelves').innerHTML=shelves.map(sh=>`<label><input type="radio" name="status" value="${esc(sh.id)}"><span>${esc(sh.name)}</span></label>`).join('');
  $('bookHead').textContent=edit?'Edit book':'Add a book';
  $('bTitle').value=edit?.title||'';$('bAuthor').value=edit?.author||'';
- f.status.value=edit?.status||status||'reading';f.face.value=edit?.face||'spine';
+ f.status.value=edit?.status||(shelves.some(x=>x.id===status)?status:'reading');f.face.value=edit?.face||'spine';
  $('bColor').value=edit?.color||PAL[Math.floor(Math.random()*PAL.length)];
  $('bThick').value=edit?.thick||'med';$('bStart').value=edit?.started||'';$('bEnd').value=edit?.finished||'';$('bNotes').value=edit?.notes||'';
  setPrev($('bPrev'),draft.cover||draft.coverUrl);stars(draft.rating);
  $('bDel').hidden=$('bMoves').hidden=!edit;$('bAuto').hidden=!draft.avg;
- $('bookDlg').showModal();if(!edit)$('bTitle').focus();
+ $('bookDlg').showModal();if(!edit)$('lkQ').focus();
 }
 async function takeCover(file){
  if(!file||!file.type.startsWith('image/'))return;
@@ -482,6 +496,7 @@ qsa('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close(
 
 /* ---------- clicks on the room ---------- */
 document.querySelector('.scene').addEventListener('click',e=>{
+ const pl=e.target.closest('[data-shelf]');if(pl)return openShelf(shelves.find(x=>x.id===pl.dataset.shelf));
  const a=e.target.closest('[data-add]');if(a)return openBook(null,a.dataset.add);
  const b=e.target.closest('.bk[data-id]');if(b){const rec=books.find(x=>x.id===b.dataset.id);return openBook(rec,SAMPLES.find(s=>s.id===b.dataset.id)?.status)}
  const h=e.target.closest('[data-hang]');if(h)return openPic(null,h.dataset.hang);
@@ -527,7 +542,7 @@ async function placeBook(id,k,refId,after){
  const b=books.find(x=>x.id===id);if(!b)return;
  const list=sorted(k).filter(x=>x!==b);let i=refId?list.findIndex(x=>x.id===refId):-1;
  i=i<0?list.length:i+(after?1:0);list.splice(i,0,b);
- if(b.status!==k){if(k==='read'&&!b.finished)b.finished=localDate();toast(`Moved “${b.title}” to ${k==='read'?'Read':'Reading now'}`)}
+ if(b.status!==k){if(k==='read'&&!b.finished)b.finished=localDate();toast(`Moved “${b.title}” to ${shelfName(k)}`)}
  b.status=k;list.forEach((x,n)=>x.order=n);render();await save('books',list);
 }
 kase.addEventListener('pointerdown',e=>{
@@ -588,6 +603,31 @@ $('wRemove').onclick=()=>{Object.assign(wdraft,{img:null,avg:null,fill:false});i
 $('wallForm').onsubmit=async e=>{e.preventDefault();wall={...wdraft};$('wallDlg').close();await save('settings',wall)};
 $('wallDlg').addEventListener('close',()=>applyWall(wall));
 
+/* ---------- shelves ---------- */
+let shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}],shEdit=null;
+const FIXED=new Set(['reading','read']),shelfName=id=>shelves.find(x=>x.id===id)?.name||'Read';
+const saveShelves=()=>save('settings',{id:'shelves',list:shelves});
+function openShelf(sh){
+ if(!sh&&sh!==undefined)return;shEdit=sh||null;
+ $('shHead').textContent=sh?'Edit shelf':'Add a shelf';$('shName').value=sh?.name||'';
+ const fixed=!!sh&&FIXED.has(sh.id),n=sh?books.filter(b=>b.status===sh.id).length:0;
+ $('shMove').hidden=!sh;$('shDel').hidden=!sh||fixed;$('shToRow').hidden=!sh||fixed||!n;
+ if(sh){$('shTo').innerHTML=shelves.filter(x=>x!==sh).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('shTo').value='read'}
+ $('shelfDlg').showModal();if(!sh)$('shName').focus();
+}
+$('addShelf').onclick=()=>openShelf();
+$('shelfForm').onsubmit=async e=>{e.preventDefault();const name=$('shName').value.trim();if(!name)return;
+ if(shEdit)shEdit.name=name;else shelves.push({id:'s'+uid(),name});$('shelfDlg').close();render();await saveShelves()};
+async function moveShelf(d){const i=shelves.indexOf(shEdit),j=i+d;if(i<0||j<0||j>=shelves.length)return;[shelves[i],shelves[j]]=[shelves[j],shelves[i]];render();await saveShelves()}
+$('shUp').onclick=()=>moveShelf(-1);$('shDown').onclick=()=>moveShelf(1);
+$('shDel').onclick=async()=>{
+ const sh=shEdit;if(!sh||FIXED.has(sh.id))return;
+ const to=$('shTo').value||'read',moved=sorted(sh.id);let o=Math.max(-1,...sorted(to).map(b=>b.order))+1;
+ moved.forEach(b=>{b.status=to;b.order=o++});shelves=shelves.filter(x=>x!==sh);$('shelfDlg').close();render();
+ await saveShelves();if(moved.length)await save('books',moved);
+ toast(`Removed the “${sh.name}” shelf${moved.length?` — its books are now on ${shelfName(to)}`:''}`);
+};
+
 /* ---------- owner's name ---------- */
 let owner={id:'owner',name:''};
 const caseTitle=()=>owner.name?`${owner.name}’s Bookcase`:'My Bookcase';
@@ -643,16 +683,16 @@ async function makeStory(){
   top=fy+fr[0].oh*k+(fr.some(f=>f.p.caption)?90:50);
  }
  // bookcase layout: shrink the books until every shelf fits
- const cx0=100,cw=W-200,side=28,innerX=cx0+side,innerW=cw-2*side,crownH=46,plH=70,plinthH=70,bottom=floorY+26;
- const lists=['reading','read'].map(k=>books.length?sorted(k):SAMPLES.filter(s=>s.status===k));
+ const NS=shelves.length,cx0=100,cw=W-200,side=28,innerX=cx0+side,innerW=cw-2*side,crownH=46,plH=NS>4?54:70,plinthH=70,bottom=floorY+26;
+ const lists=shelves.map(sh=>books.length?sorted(sh.id):SAMPLES.filter(s=>s.status===sh.id));
  const hasCover=b=>b.cover||safeUrl(b.coverUrl);
  const bw=(b,f)=>b.face==='front'?176*f*(hasCover(b)?(+b.aspect||.66):.66):(BW[b.thick]||34)*f;
  const lay=(list,f)=>{const L=[[]];let w=0;for(const b of list){const v=bw(b,f);if(w+v>innerW-20*f&&L.at(-1).length){L.push([]);w=0}L.at(-1).push([b,v]);w+=v+3*f}return L};
- const avail=bottom-top-crownH-2*plH-plinthH;let f=1.9,L,more=0;
- for(;;){L=lists.map(l=>lay(l,f));if((L[0].length+L[1].length)*226*f<=avail||f<=.75)break;f-=.05}
+ const avail=bottom-top-crownH-NS*plH-plinthH;let f=1.9,L,more=0;const rows=()=>L.reduce((n,l)=>n+l.length,0);
+ for(;;){L=lists.map(l=>lay(l,f));if(rows()*226*f<=avail||f<=.75)break;f-=.05}
  const maxRows=Math.max(2,Math.floor(avail/(226*f)));
- if(L[0].length+L[1].length>maxRows){const keep=Math.max(1,maxRows-L[0].length);more=L[1].slice(keep).reduce((n,l)=>n+l.length,0);L[1]=L[1].slice(0,keep)}
- const rowH=210*f,bd=16*f,caseH=crownH+2*plH+(L[0].length+L[1].length)*(rowH+bd)+plinthH,caseTop=bottom-caseH;
+ const moreAt=new Map();for(let i=L.length-1;i>=0&&rows()>maxRows;i--)while(L[i].length>1&&rows()>maxRows){const cut=L[i].pop();moreAt.set(i,(moreAt.get(i)||0)+cut.length)}
+ const rowH=210*f,bd=16*f,caseH=crownH+NS*plH+rows()*(rowH+bd)+plinthH,caseTop=bottom-caseH;
  // preload covers
  const bm=new Map();await Promise.all(L.flat(2).map(p=>p[0]).filter(v=>v&&v.face==='front'&&hasCover(v)).map(async b=>bm.set(b.id,await loadBmp(b.cover||b.coverUrl))));
  // carcass
@@ -661,11 +701,10 @@ async function makeStory(){
  x.fillStyle=grad(x,0,caseTop,0,caseTop+crownH,[[0,'#8a5530'],[.6,'#5e341b'],[1,'#3e200f']]);x.fillRect(cx0-34,caseTop,cw+68,crownH);
  x.fillStyle=grad(x,0,bottom-plinthH,0,bottom,[[0,'#7a4726'],[1,'#4a2814']]);x.fillRect(cx0-28,bottom-plinthH,cw+56,plinthH);x.fillStyle='#8f5a33';x.fillRect(cx0-28,bottom-plinthH,cw+56,5);
  let y=caseTop+crownH;
- ['reading','read'].forEach((k,si)=>{
+ shelves.forEach((sh,si)=>{const k=sh.id;
   x.fillStyle=grad(x,0,y,0,y+plH,[[0,'#5a321b'],[1,'#6b3d20']]);x.fillRect(innerX,y,innerW,plH);
-  const n=books.length?sorted(k).length:0,label=(k==='reading'?'Reading now':'Read')+(n?' · '+n:'');
-  x.font='700 30px Karla, sans-serif';const tw=x.measureText(label).width+40;
-  x.fillStyle=grad(x,0,y+14,0,y+58,[[0,'#f2d488'],[1,'#b8892f']]);x.fillRect(W/2-tw/2,y+14,tw,44);x.fillStyle='#2b1a08';x.textAlign='center';x.fillText(label,W/2,y+46);
+  const n=books.length?sorted(k).length:0,py=y+(plH-44)/2;x.font='700 30px Karla, sans-serif';const label=ell(x,sh.name+(n?' · '+n:''),innerW-80),tw=x.measureText(label).width+40;
+  x.fillStyle=grad(x,0,py,0,py+44,[[0,'#f2d488'],[1,'#b8892f']]);x.fillRect(W/2-tw/2,py,tw,44);x.fillStyle='#2b1a08';x.textAlign='center';x.fillText(label,W/2,py+32);
   y+=plH;
   L[si].forEach((line,li)=>{
    x.fillStyle=grad(x,0,y,0,y+rowH,[[0,'#24120a'],[.15,'#3b2012'],[1,'#3b2012']]);x.fillRect(innerX,y,innerW,rowH);
@@ -690,7 +729,7 @@ async function makeStory(){
     }
     bx+=w+3*f;
    }
-   if(more&&si===1&&li===L[1].length-1){x.fillStyle='#f7ecd9';x.textAlign='right';x.font=`700 ${Math.max(22,16*f)}px Karla, sans-serif`;x.fillText(`+ ${more} more`,innerX+innerW-14,base-20)}
+   const more=moreAt.get(si);if(more&&li===L[si].length-1){x.fillStyle='#f7ecd9';x.textAlign='right';x.font=`700 ${Math.max(22,16*f)}px Karla, sans-serif`;x.fillText(`+ ${more} more`,innerX+innerW-14,base-20)}
    y+=rowH+bd;
   });
  });
@@ -718,13 +757,13 @@ let tt;
 function toast(msg,undo){$('toastMsg').textContent=msg;$('toastBtn').hidden=!undo;$('toastBtn').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 
 /* ---------- export to Markdown ---------- */
-addEventListener('claude:export',e=>e.detail.setRows('#case',books.map(b=>({Title:b.title,Author:b.author||'',Shelf:b.status==='reading'?'Reading now':'Read',Started:b.started||'',Finished:b.finished||'',Rating:b.rating?'★'.repeat(b.rating):'',Notes:b.notes||''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#case',books.map(b=>({Title:b.title,Author:b.author||'',Shelf:shelfName(b.status),Started:b.started||'',Finished:b.finished||'',Rating:b.rating?'★'.repeat(b.rating):'',Notes:b.notes||''}))));
 
 /* ---------- start ---------- */
 applyWall(wall);render();
 (async()=>{
  try{idb=await openDB();let sets;[books,pics,sets]=await Promise.all([getAll('books'),getAll('pictures'),getAll('settings')]);
-  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s}
+  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
   applyWall(wall);applyName();render()}
  catch{$('store').textContent='This browser isn’t letting the page save, so books added now will be gone when you close it.'}
 })();
