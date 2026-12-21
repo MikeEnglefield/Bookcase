@@ -77,7 +77,7 @@ h1{font:800 clamp(26px,5vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:0}
   <button class="btn" id="addBook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span class="lg">Add a book</span><span class="sm">Book</span></button>
   <div class="mwrap">
    <button class="ibtn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
-   <div class="menu" id="menu" role="menu" hidden><button id="mShelf" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v2H3zm0 6h18v2H3zm0 6h11v2H3zm15-1v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Add a shelf</span></button><button id="decoBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Lights &amp; plants</span></button><button id="addPic" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Hang a picture</span></button><button id="wallBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button id="mName" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Change the name</span></button><button id="snapBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4v14h16V6h-3.2L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Snap for your story</span></button><p id="store">Saved in this browser on this device. Drag books, plants and lights to move them — on a phone, press and hold first.</p></div>
+   <div class="menu" id="menu" role="menu" hidden><button id="mShelf" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v2H3zm0 6h18v2H3zm0 6h11v2H3zm15-1v-3h2v3h3v2h-3v3h-2v-3h-3v-2z"/></svg><span>Add a shelf</span></button><button id="decoBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Lights &amp; plants</span></button><button id="addPic" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Hang a picture</span></button><button id="wallBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button id="mName" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Change the name</span></button><button id="snapBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4v14h16V6h-3.2L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Snap for your story</span></button><button id="mBackup" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a7 7 0 0 1 6.7 5A5 5 0 0 1 18 18H7a5 5 0 0 1-1-9.9A7 7 0 0 1 12 3zm-1 6v4H8l4 4 4-4h-3V9z"/></svg><span>Back up &amp; restore</span></button><p id="store">Saved in this browser on this device. <span id="lastBk">Not backed up yet.</span> Drag books, plants and lights to move them — on a phone, press and hold first.</p></div>
   </div>
  </div>
  <div class="srow" id="searchRow" hidden><input id="q" type="search" placeholder="Find a book on your shelves" aria-label="Find a book on your shelves" enterkeyhint="search"></div>
@@ -335,6 +335,25 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
    <div class="vacts"><button type="button" class="pbtn" id="vEdit">Edit details</button><button type="button" class="sbtn" id="vRead">Mark as read</button><button type="button" class="sbtn" id="vClose">Put it back</button></div>
   </div>
  </div>
+</dialog>
+
+<dialog id="backupDlg">
+ <form id="backupForm">
+  <h2>Back up &amp; restore</h2>
+  <p class="hint" style="font-size:15px">Your bookcase is saved only in this browser on this device. Clearing browser data, private browsing, or switching browser or phone can lose it. On an iPhone, Safari and a home-screen icon keep separate copies. Save a backup file every so often; you can restore it here or on another device.</p>
+  <div style="display:grid;gap:8px">
+   <div class="lab">Save a backup</div>
+   <p class="hint" id="bkInfo"></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="pbtn" id="bkSave">Save a backup file</button></div>
+  </div>
+  <div style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px">
+   <div class="lab">Restore from a backup</div>
+   <label class="sbtn" style="display:inline-flex;align-items:center;justify-self:start;cursor:pointer">Choose a backup file<input id="bkFile" type="file" accept=".json,application/json" hidden></label>
+   <p class="hint" id="bkSummary" hidden></p>
+   <div id="bkActs" style="display:flex;gap:10px;flex-wrap:wrap" hidden><button type="button" class="pbtn" id="bkMerge">Add to my bookcase</button><button type="button" class="sbtn danger" id="bkReplace">Replace everything</button></div>
+  </div>
+  <div class="acts"><div></div><div><button type="button" class="sbtn" data-close>Close</button></div></div>
+ </form>
 </dialog>
 
 <dialog id="decoDlg">
@@ -970,13 +989,69 @@ $('snapBtn').onclick=async()=>{
  btn.disabled=false;lbl.textContent='Snap for your story';
 };
 
+/* ---------- back up & restore ---------- */
+let lastBackup=0,pendingImport=null,readyFile=null;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function dataToBlob(d){const i=d.indexOf(','),mime=(d.slice(0,i).match(/^data:([^;,]+)/)||[])[1]||'image/jpeg',bin=atob(d.slice(i+1)),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);return new Blob([u],{type:mime})}
+const BLOBF=['cover','img'];
+async function packRec(r){const o={...r};for(const k of BLOBF)if(o[k]instanceof Blob)o[k]=await blobToData(o[k]);return o}
+function unpackRec(r){if(!r||typeof r!=='object'||typeof r.id!=='string')return null;const o={...r};for(const k of BLOBF)if(k in o)o[k]=typeof o[k]==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(o[k])?dataToBlob(o[k]):null;if('coverUrl'in o&&!safeUrl(o.coverUrl))o.coverUrl='';return o}
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d===1?'yesterday':`${d} days ago`};
+function showBackupInfo(){const n=books.filter(isBook).length;$('lastBk').textContent=lastBackup?`Last backed up ${ago(lastBackup)}.`:'Not backed up yet.';
+ $('bkInfo').textContent=`${n} book${n===1?'':'s'}, ${pics.length} picture${pics.length===1?'':'s'}, your shelves, wallpaper, plants and lights. `+(lastBackup?`Last backup: ${ago(lastBackup)}.`:'You haven’t saved a backup yet.')}
+$('mBackup').onclick=()=>{readyFile=null;$('bkSave').textContent='Save a backup file';pendingImport=null;$('bkSummary').hidden=$('bkActs').hidden=true;$('bkFile').value='';showBackupInfo();$('backupDlg').showModal()};
+async function buildBackup(){
+ const sets=[wall,owner,{id:'shelves',list:shelves},lights];
+ const data={app:'my-bookcase',version:1,exported:new Date().toISOString(),books:await Promise.all(books.map(packRec)),pictures:await Promise.all(pics.map(packRec)),settings:await Promise.all(sets.map(packRec))};
+ const name=`bookcase-backup-${localDate()}.json`;return new File([JSON.stringify(data)],name,{type:'application/json'});
+}
+async function backupDone(){lastBackup=Date.now();await save('settings',{id:'backup',at:lastBackup});showBackupInfo();toast('Backup saved — keep the file somewhere safe, like iCloud Drive or Google Drive')}
+$('bkSave').onclick=async()=>{
+ const btn=$('bkSave');
+ // iPhone/iPad: second tap opens the share sheet ("Save to Files"), which needs a fresh tap after the file is built
+ if(readyFile){try{await navigator.share({files:[readyFile]});await backupDone()}catch(e){if(e?.name!=='AbortError')toast('Couldn’t open the share sheet — try again.')}return}
+ btn.disabled=true;btn.textContent='Preparing…';
+ try{const file=await buildBackup();let canShare=false;try{canShare=isIOS&&!!navigator.canShare?.({files:[file]})}catch{}
+  if(canShare){readyFile=file;btn.textContent='Save to Files';btn.disabled=false;$('bkInfo').textContent='Ready. Tap “Save to Files” and choose where to keep it.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);await backupDone();
+ }catch{toast('Couldn’t make the backup — please try again.')}
+ btn.disabled=false;if(!readyFile)btn.textContent='Save a backup file';
+};
+$('bkFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;$('bkActs').hidden=true;$('bkSummary').hidden=false;
+ try{const data=JSON.parse(await f.text());if(data?.app!=='my-bookcase'||!Array.isArray(data.books))throw 0;
+  pendingImport=data;const nb=data.books.filter(b=>b&&!b.deco).length,np=(data.pictures||[]).length,when=data.exported?new Date(data.exported).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'an unknown date';
+  $('bkSummary').textContent=`This backup is from ${when} and has ${nb} book${nb===1?'':'s'} and ${np} picture${np===1?'':'s'}. “Add to my bookcase” keeps what’s here and adds anything missing. “Replace everything” swaps your whole bookcase for the backup.`;
+  $('bkReplace').textContent='Replace everything';$('bkActs').hidden=false;
+ }catch{pendingImport=null;$('bkSummary').textContent='That file doesn’t look like a bookcase backup. Choose the .json file you saved from “Save a backup file”.'}
+};
+async function applyImport(mode){
+ const data=pendingImport;if(!data)return;
+ const nb=data.books.map(unpackRec).filter(r=>r&&(r.title||r.deco)),np=(data.pictures||[]).map(unpackRec).filter(r=>r&&r.img),ns=(data.settings||[]).map(unpackRec).filter(Boolean);
+ if(mode==='replace'){if(idb)for(const st of['books','pictures','settings'])try{await tx(st,'readwrite',x=>{x.clear()})}catch{}books=[];pics=[];
+  wall={id:'wall',base:'#6a2230',pattern:'damask',img:null,fill:false,avg:null};owner={id:'owner',name:''};lights={id:'lights',style:'off',where:'top'};shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}];
+  for(const st of ns){if(st.id==='wall')wall={...wall,...st};if(st.id==='owner')owner=st;if(st.id==='lights')lights={...lights,...st};if(st.id==='shelves'&&Array.isArray(st.list)&&st.list.length)shelves=st.list.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Shelf').slice(0,40)}))}
+  for(const f of['reading','read'])if(!shelves.some(x=>x.id===f))shelves.push({id:f,name:f==='read'?'Read':'Reading now'});
+  await save('settings',[wall,owner,lights]);if(lastBackup)await save('settings',{id:'backup',at:lastBackup});
+ }else{const inc=ns.find(x=>x.id==='shelves');if(inc&&Array.isArray(inc.list))for(const x of inc.list)if(x&&typeof x.id==='string'&&!shelves.some(y=>y.id===x.id))shelves.push({id:x.id,name:String(x.name||'Shelf').slice(0,40)})}
+ await saveShelves();
+ const bm=new Map(books.map(b=>[b.id,b]));nb.forEach(b=>{if(mode==='replace'||!bm.has(b.id))bm.set(b.id,b)});books=[...bm.values()];
+ const pm=new Map(pics.map(p=>[p.id,p]));np.forEach(p=>{if(mode==='replace'||!pm.has(p.id))pm.set(p.id,p)});pics=[...pm.values()];
+ await save('books',books);if(pics.length)await save('pictures',pics);
+ applyWall(wall);applyName();render();$('backupDlg').close();pendingImport=null;
+ toast(`Restored — ${books.filter(isBook).length} books on your shelves`);
+}
+$('bkMerge').onclick=()=>applyImport('merge');
+$('bkReplace').onclick=()=>{const b=$('bkReplace');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to replace everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Replace everything'},4000);return}b.dataset.sure='';applyImport('replace')};
+
 /* ---------- menu & search ---------- */
 const menu=$('menu'),mBtn=$('menuBtn');
 function placeMenu(){const r=mBtn.getBoundingClientRect(),w=Math.min(290,innerWidth-24);
  let left=Math.min(r.right-w,innerWidth-12-w);left=Math.max(12,left);
  menu.style.left=left+'px';menu.style.right='auto';menu.style.top=(r.bottom+8)+'px';menu.style.maxHeight=Math.max(200,innerHeight-r.bottom-20)+'px'}
 addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});addEventListener('scroll',()=>{if(!menu.hidden)setMenu(false)},{passive:true});
-function setMenu(open){if(open)placeMenu();menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
+function setMenu(open){if(open){placeMenu();showBackupInfo()}menu.hidden=!open;mBtn.setAttribute('aria-expanded',open);if(open)menu.querySelector('button').focus()}
 mBtn.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};
 menu.addEventListener('click',e=>{if(e.target.closest('button'))setMenu(false)});
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.mwrap'))setMenu(false)});
@@ -1008,8 +1083,11 @@ addEventListener('claude:export',e=>e.detail.setRows('#case',books.filter(isBook
 applyWall(wall);render();
 (async()=>{
  try{idb=await openDB();let sets;[books,pics,sets]=await Promise.all([getAll('books'),getAll('pictures'),getAll('settings')]);
-  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
-  applyWall(wall);applyName();render()}
+  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
+  applyWall(wall);applyName();render();showBackupInfo();
+  // a gentle reminder, at most once a day, when there's something worth backing up
+  const due=books.filter(isBook).length>=3&&(!lastBackup||Date.now()-lastBackup>14*864e5);let nagged=0;try{nagged=+localStorage.getItem('bk-nag')||0}catch{}
+  if(due&&Date.now()-nagged>864e5){try{localStorage.setItem('bk-nag',Date.now())}catch{}setTimeout(()=>toast(lastBackup?`Your last backup was ${ago(lastBackup)} — save a fresh one from ☰ → Back up & restore`:'Tip: save a backup of your books from ☰ → Back up & restore'),1500)}}
  catch{$('store').textContent='This browser isn’t letting the page save, so books added now will be gone when you close it.'}
 })();
 }
