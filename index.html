@@ -34,6 +34,7 @@ button{cursor:pointer}
 .room{--wi:#f7ecd9;--ws:0 1px 3px rgba(0,0,0,.45);min-height:100vh;display:flex;flex-direction:column;background-color:#6a2230}
 header{position:relative;z-index:15;max-width:1320px;width:100%;margin:0 auto;padding:max(24px,calc(env(safe-area-inset-top) + 10px)) max(20px,env(safe-area-inset-right)) 6px max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;color:var(--wi);text-shadow:var(--ws)}
 .ttl{flex:1 1 auto}
+.tline h1 #title{font-family:var(--tf,"Playfair Display"),Georgia,serif;font-weight:var(--tw,800);color:var(--tc,inherit);text-shadow:var(--tsh,inherit)}
 .tline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .badge{border:0;background:none;padding:0;color:inherit;text-shadow:none;display:inline-flex}
 .bdg{display:inline-flex;align-items:center;gap:8px;font:700 14px/1.1 Karla,sans-serif;max-width:min(260px,70vw)}
@@ -284,6 +285,14 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 .addgrid button:hover,.addgrid button:focus-visible{border-color:var(--acc);background:light-dark(#f1e6e3,#30262a)}
 .hub svg{width:28px;height:28px;color:var(--acc)}
 .hub button{padding:10px 6px;text-align:center;line-height:1.2}
+.tprev{display:grid;place-items:center;min-height:96px;padding:14px;border-radius:12px;text-align:center;overflow:hidden}
+.tprev span{font-size:clamp(26px,7vw,40px);line-height:1.1;overflow-wrap:anywhere}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.fgrid button{display:grid;gap:2px;justify-items:center;min-height:64px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:light-dark(#f8f3f1,#261e20);overflow:hidden}
+.fgrid b{font-size:22px;line-height:1.1;white-space:nowrap}
+.fgrid small{font-size:12px;color:var(--mute);font-weight:600}
+.fgrid button.on,.tcol.on{outline:3px solid var(--brass);outline-offset:1px}
+.tcol{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);padding:0;display:grid;place-items:center;font-size:11px;font-weight:700}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
 .swatches button{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);min-height:44px}
 .swatches button:hover{border-color:var(--ink)}
@@ -428,7 +437,7 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
 <dialog id="hubDlg">
  <form id="hubForm">
   <h2>Decorate</h2>
-  <div class="addgrid hub"><button type="button" id="wallBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button type="button" id="mCase"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v18h-2v-2H6v2H4zm2 2v5h12V5zm0 7v5h12v-5z"/></svg><span>Bookcase colour</span></button><button type="button" id="mLook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8h18v8H3zm2 2v4h14v-4zM7 18h10v2H7z"/></svg><span>Name plates &amp; sign</span></button><button type="button" id="decoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Plants, lights &amp; photos</span></button><button type="button" id="addPic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Wall pictures</span></button><button type="button" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg><span>Book club badge</span></button><button type="button" id="mName"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Your name</span></button></div>
+  <div class="addgrid hub"><button type="button" id="wallBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v4H4zm0 6h7v12H4zm9 0h7v12h-7z"/></svg><span>Wallpaper</span></button><button type="button" id="mCase"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v18h-2v-2H6v2H4zm2 2v5h12V5zm0 7v5h12v-5z"/></svg><span>Bookcase colour</span></button><button type="button" id="mLook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8h18v8H3zm2 2v4h14v-4zM7 18h10v2H7z"/></svg><span>Name plates &amp; sign</span></button><button type="button" id="decoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9zm-3 13h6v2H9zm1 3h4v2h-4z"/></svg><span>Plants, lights &amp; photos</span></button><button type="button" id="addPic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v14H4zm2 2v8l4-4 3 3 2-2 3 3V7z"/></svg><span>Wall pictures</span></button><button type="button" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg><span>Book club badge</span></button><button type="button" id="mName"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2zm13.7-7.6c.4-.4.4-1 0-1.4l-1.9-1.9c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z"/></svg><span>Title &amp; name</span></button></div>
   <div class="acts"><div><p class="credit" style="padding:0;text-align:left">Created by <b>Mike Englefield</b></p></div><div><button type="button" class="sbtn" data-close>Close</button></div></div>
  </form>
 </dialog>
@@ -579,9 +588,12 @@ a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
 
 <dialog id="nameDlg">
  <form id="nameForm">
-  <h2>Whose bookcase is this?</h2>
+  <h2>Your title</h2>
+  <div class="tprev" id="tPrev"><span id="tPrevTxt">My Bookcase</span></div>
   <label class="f">Your name<input id="nName" maxlength="40" autocomplete="given-name" placeholder="e.g. Mike"></label>
-  <p class="hint">It’ll read “Mike’s Bookcase”. Leave it blank for “My Bookcase”.</p>
+  <p class="hint" style="margin-top:-6px">It’ll read “Mike’s Bookcase”. Leave it blank for “My Bookcase”.</p>
+  <div><div class="lab">Font</div><div class="fgrid" id="tFonts"></div></div>
+  <div><div class="lab">Colour</div><div class="colr" id="tCols" style="flex-wrap:wrap"></div></div>
   <div class="acts"><div></div><div><button type="button" class="sbtn" data-close>Cancel</button><button class="pbtn">Save</button></div></div>
  </form>
 </dialog>
@@ -907,7 +919,7 @@ function applyWall(w){
  if(w.pattern==='image'&&w.img){st.backgroundImage=`url("${urlOf(w.img)}")`;st.backgroundSize=w.fill?'cover':'min(420px,60vw) auto';st.backgroundRepeat=w.fill?'no-repeat':'repeat';st.backgroundPosition='center top'}
  else if(w.pattern==='plain'){st.backgroundImage='none'}
  else{const t=makeTile(w);st.backgroundImage=`url("${t.c.toDataURL()}")`;st.backgroundSize=`${t.s}px ${t.s}px`;st.backgroundRepeat='repeat';st.backgroundPosition='0 0'}
- const i=wallInk(w);st.setProperty('--wi',i);document.querySelector('meta[name=theme-color]')?.setAttribute('content',w.pattern==='image'&&w.img&&w.avg?w.avg:w.base);st.setProperty('--ws',i==='#f7ecd9'?'0 1px 3px rgba(0,0,0,.45)':'0 1px 2px rgba(255,255,255,.45)');
+ const i=wallInk(w);st.setProperty('--wi',i);if(typeof tstyle!=='undefined'&&tstyle.color==='auto'&&w===wall)try{applyTitle()}catch{}document.querySelector('meta[name=theme-color]')?.setAttribute('content',w.pattern==='image'&&w.img&&w.avg?w.avg:w.base);st.setProperty('--ws',i==='#f7ecd9'?'0 1px 3px rgba(0,0,0,.45)':'0 1px 2px rgba(255,255,255,.45)');
 }
 function fillWall(){
  const w=wdraft,f=$('wallForm');$('wBase').value=w.base;f.pat.value=w.pattern;
@@ -1058,8 +1070,25 @@ $('shDel').onclick=async()=>{
 let owner={id:'owner',name:''};
 const caseTitle=()=>owner.name?`${owner.name}’s Bookcase`:'My Bookcase';
 function applyName(){$('title').textContent=caseTitle();document.title=caseTitle()}
-$('nameBtn').onclick=()=>{$('nName').value=owner.name;$('nameDlg').showModal();$('nName').focus()};
-$('nameForm').onsubmit=async e=>{e.preventDefault();owner={id:'owner',name:$('nName').value.trim().slice(0,40)};applyName();$('nameDlg').close();await save('settings',owner)};
+/* title font & colour */
+const TFONTS={playfair:['Playfair Display',800,'Classic'],abril:['Abril Fatface',400,'Bold'],cinzel:['Cinzel',700,'Engraved'],cormorant:['Cormorant Garamond',700,'Elegant'],lobster:['Lobster',400,'Retro'],pacifico:['Pacifico',400,'Surf'],yellowtail:['Yellowtail',400,'Neon script'],caveat:['Caveat',700,'Handwritten'],elite:['Special Elite',400,'Typewriter'],bebas:['Bebas Neue',400,'Tall'],righteous:['Righteous',400,'Groovy'],shrikhand:['Shrikhand',400,'Chunky']};
+const TCOLS=[['auto','Auto'],['#f7ecd9','Cream'],['#ffffff','White'],['#e3b450','Gold'],['#1d1512','Black'],['#7a2e2e','Maroon'],['#2b3a55','Navy'],['#2f5a45','Green'],['#ff8fc8','Pink']];
+let tstyle={id:'tstyle',font:'playfair',color:'auto'},tdraft=null,fontsLoaded=new Set();
+function loadFonts(keys){const need=keys.filter(k=>k!=='playfair'&&k!=='yellowtail'&&TFONTS[k]&&!fontsLoaded.has(k));if(!need.length)return;need.forEach(k=>fontsLoaded.add(k));
+ const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+need.map(k=>`family=${TFONTS[k][0].replace(/ /g,'+')}:wght@${TFONTS[k][1]}`).join('&')+'&display=swap';document.head.appendChild(l)}
+const titleInk=t=>t.color==='auto'?wallInk():t.color;
+function applyTitle(t=tstyle){const f=TFONTS[t.font]||TFONTS.playfair,st=document.querySelector('.tline').style,c=titleInk(t);loadFonts([t.font]);
+ st.setProperty('--tf',`"${f[0]}"`);st.setProperty('--tw',f[1]);st.setProperty('--tc',c);st.setProperty('--tsh',lum(c)>.55?'0 2px 6px rgba(0,0,0,.45)':'0 1px 3px rgba(255,255,255,.45)')}
+function fillTitle(){const t=tdraft,f=TFONTS[t.font]||TFONTS.playfair,c=titleInk(t),pv=$('tPrev'),nm=$('nName').value.trim(),txt=nm?`${nm}’s Bookcase`:'My Bookcase';
+ pv.style.background=wall.base;$('tPrevTxt').textContent=txt;Object.assign($('tPrevTxt').style,{fontFamily:`"${f[0]}",Georgia,serif`,fontWeight:f[1],color:c,textShadow:lum(c)>.55?'0 2px 6px rgba(0,0,0,.45)':'0 1px 3px rgba(255,255,255,.45)'});
+ $('tFonts').innerHTML=Object.entries(TFONTS).map(([k,[fam,w,lab]])=>`<button type="button" data-tf="${k}" class="${k===t.font?'on':''}" aria-label="${lab} font"><b style="font-family:'${fam}',Georgia,serif;font-weight:${w}">Bookcase</b><small>${lab}</small></button>`).join('');
+ $('tCols').innerHTML=TCOLS.map(([v,lab])=>`<button type="button" class="tcol${v===t.color?' on':''}" data-tc="${v}" title="${lab}" aria-label="${lab}" style="background:${v==='auto'?'conic-gradient(#f7ecd9 0 50%,#1d1512 0)':v};color:${v==='auto'?'#6a2230':'transparent'}">${v==='auto'?'A':''}</button>`).join('')+`<input type="color" id="tCustom" value="${/^#/.test(t.color)?t.color:'#e3b450'}" aria-label="Pick any colour" style="width:52px;height:40px;border:1px solid var(--line);border-radius:8px;padding:3px;background:none">`}
+$('nameBtn').onclick=()=>{tdraft={...tstyle};$('nName').value=owner.name;loadFonts(Object.keys(TFONTS));fillTitle();$('nameDlg').showModal()};
+$('nName').addEventListener('input',()=>{const nm=$('nName').value.trim(),txt=nm?`${nm}’s Bookcase`:'My Bookcase';$('tPrevTxt').textContent=txt});
+$('tFonts').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tdraft.font=b.dataset.tf;fillTitle()});
+$('tCols').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b)return;tdraft.color=b.dataset.tc;fillTitle()});
+$('tCols').addEventListener('input',e=>{if(e.target.id!=='tCustom')return;tdraft.color=e.target.value;const pv=$('tPrevTxt');pv.style.color=tdraft.color;qsa('.tcol').forEach(x=>x.classList.remove('on'))});
+$('nameForm').onsubmit=async e=>{e.preventDefault();owner={id:'owner',name:$('nName').value.trim().slice(0,40)};tstyle={...tdraft};applyName();applyTitle();$('nameDlg').close();await save('settings',[owner,tstyle])};
 
 /* ---------- story snapshot (1080 × 1920) ---------- */
 const relay=u=>'https://wsrv.nl/?url='+encodeURIComponent(u);
@@ -1090,8 +1119,10 @@ async function makeStory(){
  // title
  const wi=wallInk();x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=wi;
  x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=10;
- let fs=96;x.font=`800 ${fs}px "Playfair Display", Georgia, serif`;while(x.measureText(caseTitle()).width>W-120&&fs>50){fs-=4;x.font=`800 ${fs}px "Playfair Display", Georgia, serif`}
- x.fillText(caseTitle(),W/2,190);
+ const TF=TFONTS[tstyle.font]||TFONTS.playfair,tcol=titleInk(tstyle);try{await document.fonts.load(`${TF[1]} 90px "${TF[0]}"`)}catch{}
+ x.fillStyle=tcol;x.shadowColor=lum(tcol)>.55?'rgba(0,0,0,.45)':'rgba(255,255,255,.45)';
+ let fs=96;x.font=`${TF[1]} ${fs}px "${TF[0]}", Georgia, serif`;while(x.measureText(caseTitle()).width>W-120&&fs>50){fs-=4;x.font=`${TF[1]} ${fs}px "${TF[0]}", Georgia, serif`}
+ x.fillText(caseTitle(),W/2,190);x.fillStyle=wi;x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';
  let ty=200;
  if(badge.on&&badge.text){ty+=26;await drawBadge(x,W/2,ty+26);ty+=58}
  x.fillStyle=wi;x.textAlign='center';x.shadowColor=wi==='#f7ecd9'?'rgba(0,0,0,.4)':'rgba(255,255,255,.4)';x.shadowBlur=10;
@@ -1377,7 +1408,7 @@ function showBackupInfo(){const n=books.filter(isBook).length;$('lastBk').textCo
  $('bkInfo').textContent=`${n} book${n===1?'':'s'}, ${pics.length} picture${pics.length===1?'':'s'}, your shelves, photos, plants, lights, colours, badge and goal. `+(lastBackup?`Last backup: ${ago(lastBackup)}.`:'You haven’t saved a backup yet.')}
 $('mBackup').onclick=()=>{readyFile=null;$('bkSave').textContent='Save a backup file';pendingImport=null;$('bkSummary').hidden=$('bkActs').hidden=true;$('bkFile').value='';showBackupInfo();$('backupDlg').showModal()};
 async function buildBackup(){
- const sets=[wall,owner,{id:'shelves',list:shelves},lights,caseSet,badge,goal,look];
+ const sets=[wall,owner,{id:'shelves',list:shelves},lights,caseSet,badge,goal,look,tstyle];
  const data={app:'my-bookcase',version:1,exported:new Date().toISOString(),books:await Promise.all(books.map(packRec)),pictures:await Promise.all(pics.map(packRec)),settings:await Promise.all(sets.map(packRec))};
  const name=`bookcase-backup-${localDate()}.json`;return new File([JSON.stringify(data)],name,{type:'application/json'});
 }
@@ -1405,16 +1436,16 @@ async function applyImport(mode){
  const data=pendingImport;if(!data)return;
  const nb=data.books.map(unpackRec).filter(r=>r&&(r.title||r.deco)),np=(data.pictures||[]).map(unpackRec).filter(r=>r&&r.img),ns=(data.settings||[]).map(unpackRec).filter(Boolean);
  if(mode==='replace'){if(idb)for(const st of['books','pictures','settings'])try{await tx(st,'readwrite',x=>{x.clear()})}catch{}books=[];pics=[];
-  wall={id:'wall',base:'#6a2230',pattern:'damask',img:null,fill:false,avg:null};owner={id:'owner',name:''};lights={id:'lights',style:'off',where:'top'};caseSet={id:'case',color:'#6b3d20'};badge={id:'badge',on:false,text:'',style:'pin',color:'#2d4a6b',img:null};goal={id:'goal',target:0,year:0};look={id:'look',plaque:'brass',reading:'shelf',neon:'pink'};shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}];
-  for(const st of ns){if(st.id==='wall')wall={...wall,...st};if(st.id==='owner')owner=st;if(st.id==='lights')lights={...lights,...st};if(st.id==='case')caseSet={...caseSet,...st};if(st.id==='badge')badge={...badge,...st};if(st.id==='goal')goal={...goal,...st};if(st.id==='look')look={...look,...st};if(st.id==='shelves'&&Array.isArray(st.list)&&st.list.length)shelves=st.list.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Shelf').slice(0,40)}))}
+  wall={id:'wall',base:'#6a2230',pattern:'damask',img:null,fill:false,avg:null};owner={id:'owner',name:''};lights={id:'lights',style:'off',where:'top'};caseSet={id:'case',color:'#6b3d20'};badge={id:'badge',on:false,text:'',style:'pin',color:'#2d4a6b',img:null};goal={id:'goal',target:0,year:0};look={id:'look',plaque:'brass',reading:'shelf',neon:'pink'};tstyle={id:'tstyle',font:'playfair',color:'auto'};shelves=[{id:'reading',name:'Reading now'},{id:'read',name:'Read'}];
+  for(const st of ns){if(st.id==='wall')wall={...wall,...st};if(st.id==='owner')owner=st;if(st.id==='lights')lights={...lights,...st};if(st.id==='case')caseSet={...caseSet,...st};if(st.id==='badge')badge={...badge,...st};if(st.id==='goal')goal={...goal,...st};if(st.id==='look')look={...look,...st};if(st.id==='tstyle')tstyle={...tstyle,...st};if(st.id==='shelves'&&Array.isArray(st.list)&&st.list.length)shelves=st.list.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Shelf').slice(0,40)}))}
   for(const f of['reading','read'])if(!shelves.some(x=>x.id===f))shelves.push({id:f,name:f==='read'?'Read':'Reading now'});
-  await save('settings',[wall,owner,lights,caseSet,badge,goal,look]);if(lastBackup)await save('settings',{id:'backup',at:lastBackup});
+  await save('settings',[wall,owner,lights,caseSet,badge,goal,look,tstyle]);if(lastBackup)await save('settings',{id:'backup',at:lastBackup});
  }else{const inc=ns.find(x=>x.id==='shelves');if(inc&&Array.isArray(inc.list))for(const x of inc.list)if(x&&typeof x.id==='string'&&!shelves.some(y=>y.id===x.id))shelves.push({id:x.id,name:String(x.name||'Shelf').slice(0,40)})}
  await saveShelves();
  const bm=new Map(books.map(b=>[b.id,b]));nb.forEach(b=>{if(mode==='replace'||!bm.has(b.id))bm.set(b.id,b)});books=[...bm.values()];
  const pm=new Map(pics.map(p=>[p.id,p]));np.forEach(p=>{if(mode==='replace'||!pm.has(p.id))pm.set(p.id,p)});pics=[...pm.values()];
  await save('books',books);if(pics.length)await save('pictures',pics);
- applyWall(wall);applyName();applyCase(caseSet);applyBadge();applyLook();render();$('backupDlg').close();pendingImport=null;
+ applyWall(wall);applyName();applyTitle();applyCase(caseSet);applyBadge();applyLook();render();$('backupDlg').close();pendingImport=null;
  toast(`Restored — ${books.filter(isBook).length} books on your shelves`);
 }
 $('bkMerge').onclick=()=>applyImport('merge');
@@ -1458,8 +1489,8 @@ addEventListener('claude:export',e=>e.detail.setRows('#case',books.filter(isBook
 applyWall(wall);render();
 (async()=>{
  try{idb=await openDB();let sets;[books,pics,sets]=await Promise.all([getAll('books'),getAll('pictures'),getAll('settings')]);
-  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='look')look={...look,...s};if(s.id==='case')caseSet={...caseSet,...s};if(s.id==='badge')badge={...badge,...s};if(s.id==='goal')goal={...goal,...s};if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
-  applyWall(wall);applyName();applyCase(caseSet);applyBadge();applyLook();render();showBackupInfo();
+  for(const s of sets||[]){if(s.id==='wall')wall={...wall,...s};if(s.id==='owner')owner=s;if(s.id==='lights')lights={...lights,...s};if(s.id==='backup')lastBackup=+s.at||0;if(s.id==='look')look={...look,...s};if(s.id==='tstyle')tstyle={...tstyle,...s};if(s.id==='case')caseSet={...caseSet,...s};if(s.id==='badge')badge={...badge,...s};if(s.id==='goal')goal={...goal,...s};if(s.id==='shelves'&&Array.isArray(s.list)&&s.list.length)shelves=s.list}
+  applyWall(wall);applyName();applyTitle();applyCase(caseSet);applyBadge();applyLook();render();showBackupInfo();
   // covers found by search that couldn't be saved at the time: save them now, quietly
   (async()=>{if(await upgradeImages())render();const todo=books.filter(b=>!b.cover&&safeUrl(b.coverUrl));let n=0;for(const b of todo){const blob=await fetchImageBlob(b.coverUrl);if(!blob)continue;try{const r=await processImage(new File([blob],'cover.jpg',{type:blob.type}),900);Object.assign(b,{cover:r.blob,aspect:r.aspect,avg:b.avg||r.avg});await save('books',b);n++}catch{}}if(n)render()})();
   // a gentle reminder, at most once a day, when there's something worth backing up
